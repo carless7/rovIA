@@ -1,0 +1,277 @@
+# Pla de martIA
+
+Document de treball. Darrera revisió: 24 de desembre de 2026.
+
+- [x] Fet i comprovat
+- [ ] Pendent
+
+## 1. Què construïm
+
+Una web on tries una foto real d'un rover de Mart, una xarxa neuronal pinta el terreny (sòl, roca mare, sorra, roca gran), cliques on vols anar i apareix una ruta que evita el terreny perillós.
+
+**Pregunta del projecte:** quin terreny pot trepitjar el rover, i quan val més que no es refiï de la xarxa?
+
+**Qui ho necessita:** l'equip que planifica la conducció d'un rover. La decisió és per on passar i quines zones ha de revisar una persona.
+
+**Què no és:** navegació real. La ruta es calcula sobre la foto, amb una geometria aproximada, i la web ho ha de dir clarament.
+
+## 2. Què sabem de les dades
+
+Comprovat el 24 de desembre llegint l'índex i les notes del [zip oficial d'AI4Mars 0.6](https://zenodo.org/records/15995036), sense baixar cap imatge.
+
+| Conjunt | Imatges etiquetades | Qui etiqueta | Ús previst |
+|---|---|---|---|
+| Curiosity, càmera de navegació | 16.064 | Voluntaris (mínim 3, acord de 2/3) | Entrenament i validació |
+| Curiosity, test | 322 | Experts (acord del 100%) | Test final, un sol cop |
+| Spirit i Opportunity, test | 204 | Experts | Prova amb altres rovers |
+| Perseverance, etiquetes de navegació | 3.827 | Voluntaris | Prova extra; no té test d'experts |
+
+Punts que condicionen el projecte:
+
+- **Hi ha solapament d'ubicació al test oficial.** 171 de les 322 fotos són d'una parada (lloc i trajecte) que també surt a l'entrenament. Si traiem 466 fotos d'entrenament, el solapament desapareix i en queden 15.598.
+- **Totes les fotos del test són de llocs que surten a l'entrenament.** Separar també per lloc deixaria només 7.553 fotos. Ho deixem com a comprovació extra, i els altres rovers fan de prova de generalització.
+- **La còpia de Hugging Face no serveix per separar per ubicació**, perquè no porta els noms de fitxer. Farem servir el zip oficial.
+- **No cal baixar els 16 GB.** El servidor permet demanar trossos del zip: etiquetes d'entrenament 74 MB, etiquetes de test 6 MB, màscares del rover 38 MB, i uns 330 KB per foto.
+- **El test és més fàcil que la realitat**, perquè només compta els píxels on tots els experts coincideixen.
+- **Encara no sabem** quants píxels hi ha de cada classe. Esperem poques roques grans, però s'ha de mesurar.
+
+## 3. Bloquejants
+
+| # | Què ens falta | Què atura | Com es desbloqueja | Qui |
+|---|---|---|---|---|
+| B1 | Enunciat, rúbrica i data d'entrega | El calendari i el format final | Preguntar-ho al professor | Tu |
+| B2 | Permís per baixar una mostra (uns 200 MB) | Fase 2 | Un sí | Tu |
+| B3 | On es gestiona el DNS de `carles.sh` | Només el subdomini, a la fase 6 | Mirar el proveïdor | Tu |
+| B4 | GPU per als entrenaments llargs | Fase 4 | RTX 3050 de 4 GB per a proves; Colab per a la resta | Tots dos |
+| B5 | Dades completes (uns 6 GB) | Fase 4 | Baixar-les un cop i reduir-les | Tots dos |
+
+**Preguntes per al professor:** data i format d'entrega, individual o en equip, si accepta segmentació i models preentrenats, idioma, i si cal declarar l'ús d'eines d'IA.
+
+**Cap bloquejant atura les fases 0 i 1.**
+
+## 4. Què podem fer i quan
+
+| Sense dades | Amb la mostra (200 MB) | Amb totes les dades i GPU |
+|---|---|---|
+| Entorn, tests i CI | Exploració i figures | Entrenaments complets |
+| Arquitectura de la U-Net | Percentatge de cada classe | Comparació de models |
+| Mètriques (IoU, F1) | Codi definitiu de càrrega de dades | Optuna |
+| Planificador de rutes | Baseline senzilla | Test final |
+| Exportació a ONNX | Sobreajustar un lot, per validar el codi | Prova amb altres rovers |
+| Web sencera amb terreny inventat | Web amb fotos i etiquetes reals | Web amb el model real |
+| Mesurar la velocitat al navegador | Triar la galeria | Compressió i latència finals |
+
+## 5. Fases
+
+### Fase 0. Fonaments (sense dades)
+
+- [x] Repositori, README i `.gitignore`
+- [ ] Entorn amb `uv` i versions fixades, compatibles amb Colab
+- [ ] Mètriques amb tests: IoU per classe, mIoU, F1, ignorant els píxels sense etiqueta (255)
+- [ ] Generador de terreny inventat (fons, sorra i roques) només per provar el codi
+- [ ] CI a GitHub que passi els tests a cada push
+
+**Fet quan** els tests passen al teu ordinador i a GitHub.
+
+### Fase 1. Tot el circuit, amb un model sense entrenar (sense dades)
+
+L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
+
+- [ ] U-Net petita en PyTorch, amb un `LightningModule` com els del curs
+- [ ] Exportació a ONNX i comprovació que dona el mateix que PyTorch
+- [ ] Planificador de rutes amb tests (secció 7)
+- [ ] Web mínima: imatge, màscara, clic i ruta
+- [ ] Executar el model al navegador i mesurar-ne el temps
+
+**Fet quan** cliques a la web i surt una ruta, encara que la màscara no tingui sentit.
+
+### Fase 2. Mostra de dades (local)
+
+- [ ] Baixar totes les etiquetes i unes 300 fotos de llocs variats
+- [ ] Comprovar que foto, etiqueta i màscares encaixen
+- [ ] Mesurar els píxels de cada classe i els que no tenen etiqueta
+- [ ] Fixar la partició en un fitxer del repositori: test oficial intacte, validació per llocs sencers i sense les 466 fotos solapades
+- [ ] Test automàtic que falli si una parada surt a dues particions
+- [ ] Posar a la web fotos reals amb l'etiqueta humana
+
+**Fet quan** la partició és fixa i la web funciona amb fotos de Mart. En aquest punt ja es pot ensenyar una demo, encara sense IA.
+
+### Fase 3. Primers models (local)
+
+- [ ] Baseline trivial: tot és sòl
+- [ ] Baseline clàssica: Random Forest amb brillantor, textura i alçada a la imatge
+- [ ] Rutina de la sessió 2: pèrdua inicial, sobreajustar un lot, rang de *learning rate*
+- [ ] U-Net petita a baixa resolució amb la mostra
+
+**Fet quan** la U-Net supera les dues baselines a la validació.
+
+### Fase 4. Entrenament complet (Colab o la teva GPU)
+
+- [ ] Reduir les fotos un sol cop i desar-les, per no repetir la descàrrega a cada sessió
+- [ ] Notebook prim: només crida el codi de `src/martia`
+- [ ] Desar checkpoints a Drive, perquè Colab pot tallar la sessió
+- [ ] Experiments de la secció 6
+
+**Fet quan** hi ha un model triat amb la validació i una taula de resultats.
+
+### Fase 5. Avaluació i errors
+
+- [ ] Test d'experts, un sol cop, amb la partició neta
+- [ ] Extra: tornar a entrenar amb les 466 fotos solapades i mesurar quant infla el resultat
+- [ ] Spirit i Opportunity: quant baixa en canviar de rover?
+- [ ] Pitjors casos i confusions, sobretot sorra amb sòl i roques petites
+- [ ] Incertesa: quan la xarxa dubta, s'equivoca més?
+- [ ] Qualitat de les rutes (secció 7)
+
+**Fet quan** podem dir en quines situacions no ens n'hem de refiar, amb exemples.
+
+### Fase 6. Compressió i publicació
+
+- [ ] Comparar mida, latència i mIoU: original, 16 bits i 8 bits
+- [ ] Web definitiva (secció 8)
+- [ ] Subdomini `martia.carles.sh`
+
+**Fet quan** la web funciona en un mòbil i en un portàtil que no siguin els teus.
+
+### Fase 7. Presentació i portafoli
+
+- [ ] Diapositives, assaig i vídeo de seguretat
+- [ ] README amb GIF, resultats i com reproduir-ho
+- [ ] Fitxa del model: dades, límits i usos no recomanats
+
+**Fet quan** has assajat la presentació sencera dins del temps.
+
+**Projecte mínim entregable:** fases 0 a 3, un entrenament complet, el test i la web amb aquell model. La resta suma, però no és imprescindible.
+
+## 6. Experiments
+
+| # | Experiment | Pregunta que respon | Prioritat |
+|---|---|---|---|
+| E1 | U-Net des de zero | Fins on arribem sense ajuda? | Imprescindible |
+| E2 | U-Net amb encoder preentrenat, congelat o ajustat | Serveix ImageNet per a Mart? | Imprescindible |
+| E3 | Pèrdua: normal, ponderada, Dice | Com tractem les classes rares? | Imprescindible |
+| E4 | Resolució: 256 o 512 píxels | Perdem les roques petites? | Recomanable |
+| E5 | SegFormer-B0 | Un transformer ho fa millor? | Recomanable |
+| E6 | Optuna sobre el millor model | Quant hi guanyem? | Recomanable |
+| E7 | Afegir unes quantes fotos d'un altre rover | Quantes en calen per adaptar-se? | Extra |
+| E8 | Comparar els dubtes de la xarxa amb els desacords humans | Dubta on dubten les persones? | Extra |
+
+Regles:
+
+- **Triem amb la validació.** El test s'obre un sol cop, al final.
+- **Mètrica principal: mIoU**, sempre amb l'IoU de cada classe. L'encert global enganya si una classe domina.
+- **Cada experiment desa** configuració, llavor, corbes i resultat, també si surt malament. La rúbrica de la sessió 7 pregunta què no va funcionar.
+- **No ens comparem directament amb els articles.** Fan servir particions i mètriques diferents.
+
+## 7. Planificador de rutes
+
+1. La màscara es converteix en un mapa de costos: sòl barat, roca mare una mica més car, sorra molt cara, roca gran prohibida.
+2. Es fan créixer les roques per deixar marge a l'amplada del rover.
+3. On la xarxa dubta, el cost puja.
+4. A* busca el camí més barat des del centre de baix de la imatge fins al clic.
+
+**Els costos els triem nosaltres.** S'han de documentar i es podran moure des de la web.
+
+**Perspectiva.** Un píxel de dalt representa molts més metres que un de baix.
+
+- Versió 1: el cost augmenta amb l'alçada a la imatge.
+- Versió 2, si hi ha temps: projectar el terreny a vista d'ocell suposant que és pla.
+
+**Com sabem si és bo.** Planifiquem amb la màscara de la xarxa i mirem, sobre l'etiqueta dels experts, quantes rutes trepitgen sorra o roca. Ho comparem amb anar en línia recta. Aquesta mètrica parla de la decisió, i no només dels píxels.
+
+## 8. Web i desplegament
+
+### Arquitectura
+
+Tot s'executa al navegador de qui visita la web, sense servidor: pàgina estàtica en TypeScript, model en ONNX i planificador en un procés apart perquè la pàgina no es congeli.
+
+- **Primer es veu una màscara precalculada**, i el model es carrega després. Si el model falla, la demo continua funcionant.
+- **El model i la web només comparteixen un contracte:** mida d'entrada, normalització, classes i versió, en un fitxer JSON. Així es pot canviar el model sense tocar la web.
+- **Prova clau:** la mateixa foto ha de donar la mateixa màscara a Python i al navegador.
+
+### Allotjament
+
+**Proposta: Cloudflare Pages.** És gratuït, admet domini propi i permet configurar les capçaleres que cal perquè el model faci servir diversos nuclis. [Cada fitxer pot fer 25 MB com a màxim](https://developers.cloudflare.com/pages/platform/limits/). GitHub Pages és l'alternativa si vols un compte menys, però no permet configurar aquestes capçaleres.
+
+### Pantalles
+
+1. **Explora:** unes 12 fotos triades, control per veure o amagar la màscara, clic i ruta animada.
+2. **Què en dubta:** mapa d'incertesa i comparació amb l'etiqueta dels experts.
+3. **On s'equivoca:** exemples d'errors, sense amagar-los.
+4. **Com està fet:** dades, taula de models i límits.
+
+La galeria ha d'incloure errors, i ha de dir quines fotos són del test. Pujar una foto pròpia queda com a extra: amb una foto que no sigui de Mart, la xarxa respondria igualment.
+
+### Objectius (per validar a la fase 1)
+
+| Què | Objectiu |
+|---|---|
+| Pes inicial de la pàgina, sense el model | Menys de 2 MB |
+| Pes del model | Menys de 10 MB |
+| Temps per foto en un portàtil normal | Menys de 2 segons |
+| Càlcul de la ruta | Sense espera perceptible |
+
+## 9. Com ho mostrarem
+
+### Presentació
+
+El material de la sessió 7 parla de 8 minuts i 4 de preguntes. És provisional fins que surti l'enunciat.
+
+| Temps | Contingut | Suport |
+|---|---|---|
+| 0:00 a 1:00 | Clic i ruta, sense explicar res; després, el problema | Web en directe |
+| 1:00 a 2:15 | Dades i el solapament que vam trobar al test | Un mapa de llocs |
+| 2:15 a 3:45 | Baselines, models i què no va funcionar | Una taula |
+| 3:45 a 5:15 | Resultats, també amb altres rovers | Un gràfic |
+| 5:15 a 6:30 | On falla i si la xarxa ho sap | Tres fotos |
+| 6:30 a 7:30 | Mida, latència i on s'executaria | Web i una taula |
+| 7:30 a 8:00 | Què faríem amb dues setmanes més | Una frase |
+
+Portarem un vídeo de la demo per si falla la connexió.
+
+### Portafoli
+
+- La web, que s'ha d'entendre en deu segons sense llegir res
+- El README en anglès, amb un GIF i la taula de resultats
+- Una pàgina que expliqui el procés, incloent-hi el solapament del test i els errors
+
+## 10. Riscos i pla B
+
+| Risc | Senyal | Pla B |
+|---|---|---|
+| La xarxa ignora les roques grans | IoU de la classe gairebé zero | Pèrdua ponderada, més resolució, retalls amb roques |
+| 4 GB de GPU no arriben | Error de memòria | Lots petits, 256 píxels o Colab |
+| Colab talla la sessió | Entrenament perdut | Checkpoints a cada època i represa |
+| El model va lent al navegador | Més de 2 segons | Encoder més petit, 8 bits, menys resolució |
+| Els 8 bits espatllen el resultat | Baixa el mIoU | 16 bits o destil·lació |
+| La ruta queda estranya per la perspectiva | Camins absurds a prop de l'horitzó | Limitar la distància màxima del clic |
+| L'enunciat demana una altra cosa | Quan es publiqui | Fases 0 a 3 són reutilitzables |
+| Ens falta temps | Fase 4 sense acabar | Entregar el projecte mínim |
+
+## 11. Del curs i de fora del curs
+
+| Del curs | Nou |
+|---|---|
+| Rutina d'entrenament, regularització i Optuna (S2) | Segmentació píxel a píxel i les seves mètriques |
+| CNN, *transfer learning* i anàlisi d'errors (S3) | Partició per ubicació i canvi de domini |
+| Transformers i models preentrenats (S5 i S6) | Incertesa i desacord entre persones |
+| Quantització, destil·lació i ONNX (S7) | Rutes sobre la predicció i IA dins del navegador |
+
+## 12. Llicències
+
+- **AI4Mars:** Zenodo indica CC BY 4.0. Una còpia de Hugging Face diu CC0; seguim la més estricta i citem els autors.
+- **Pesos preentrenats:** cal revisar la llicència de cadascun abans de publicar-lo, sobretot la de SegFormer.
+- **Material del curs:** mai al repositori.
+- **El nostre codi:** falta triar llicència.
+
+## 13. Decisions
+
+| Decisió | Estat |
+|---|---|
+| Projecte: copilot per a un rover de Mart | Decidit |
+| Repositori públic `martIA`, sense material del curs | Decidit |
+| Començar en local i deixar Colab per a després | Decidit |
+| Web estàtica amb el model al navegador | Proposat |
+| Cloudflare Pages | Proposat, depèn de B3 |
+| Idioma de la web | Per decidir; proposta: anglès |
+| Llicència del codi | Per decidir; proposta: MIT |

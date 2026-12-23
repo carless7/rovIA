@@ -30,3 +30,6 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# Keep experiment curves and checkpoints local; results/ is committed
+/runs/
