@@ -28,7 +28,7 @@ from .models import ENCODERS, TERRAIN, Segmenter
 EVAL_SIZE = 512
 LOSSES = ("ce", "weighted", "dice")
 # Share of each terrain class among the labelled training pixels, measured by scripts/build_cache.py.
-FREQUENCY = (0.47, 0.455, 0.065, 0.0068)
+FREQUENCY = (0.3755, 0.5032, 0.1120, 0.0092)
 
 
 def soft_dice(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
@@ -252,7 +252,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--rock-boost", type=float, default=0.0, help="extra sampling weight for photos with big rocks")
     p.add_argument("--extra-overlap", action="store_true", help="add the photos that overlap with the test (E9 only)")
     p.add_argument("--init", help="checkpoint to start from")
-    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--workers", type=int, default=0, help="the arrays are fast enough to read without workers")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--stop-at", help="do not start an epoch that would end after this time (ISO format)")
     p.add_argument("--limit", type=int, default=0, help="only this many batches, to test the code")

@@ -1,0 +1,11 @@
+# E1 and E2: does a pretrained encoder help? Frozen or fine-tuned? E5: does a transformer do better?
+--name e1_unet_scratch --model scratch --epochs 12
+--name e2_mobilenet_finetuned --model mobilenet_v3_large --epochs 12
+--name e2_mobilenet_frozen --model mobilenet_v3_large --epochs 12 --freeze
+--name e2_mobilenet_random --model mobilenet_v3_large --epochs 12 --no-pretrained
+--name e2_resnet18_finetuned --model resnet18 --epochs 12
+--name e5_segformer_finetuned --model segformer_b0 --epochs 12
+# E3: how do we treat the rare classes?
+--name e3_mobilenet_weighted --model mobilenet_v3_large --epochs 12 --loss weighted
+--name e3_mobilenet_dice --model mobilenet_v3_large --epochs 12 --loss dice
+--name e3_mobilenet_dice_rock --model mobilenet_v3_large --epochs 12 --loss dice --rock-boost 2

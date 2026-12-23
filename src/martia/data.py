@@ -6,7 +6,6 @@ Targets are one byte per pixel: 0-3 terrain, 4 out of range (sky, rover, further
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import lightning as L
@@ -16,17 +15,7 @@ import torch
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
 
-CACHE = Path("data/cache")
-SPLITS = Path("splits/msl_ncam.csv")
-MSL_NAME = re.compile(r"N[LR][AB]_(\d{9})EDR_[A-Z](\d{3})(\d{4})")
-
-
-def parse_msl(name: str) -> tuple[int, str, str]:
-    """Spacecraft clock, site and drive. Site and drive together are one stop of the rover."""
-    match = MSL_NAME.match(name)
-    if not match:
-        raise ValueError(f"unexpected file name: {name}")
-    return int(match[1]), match[2], match[3]
+from .files import CACHE, SPLITS
 
 
 class CachedTerrain(Dataset):

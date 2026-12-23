@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 import torch
 
-from martia.data import augment, parse_msl, resize
+from martia.data import augment, resize
+from martia.files import parse_msl
 from martia.metrics import Reliability, confusion, scores
 from martia.models import CHANNELS, TERRAIN, Segmenter, decode
 from martia.synthetic import terrain

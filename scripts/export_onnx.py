@@ -1,0 +1,144 @@
+"""Export a checkpoint to ONNX, make smaller versions, and measure size, speed and agreement with PyTorch.
+
+Usage: python scripts/export_onnx.py --checkpoint logs/runs/<name>/best.ckpt --out logs/export
+       python scripts/export_onnx.py --untrained mobilenet_v3_large --out logs/export
+
+The exported graph always takes a 512 x 512 grey image between 0 and 1, whatever size the network works at.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import onnx
+import onnxruntime as ort
+import torch
+from onnxruntime.quantization import CalibrationDataReader, QuantFormat, QuantType, quantize_static
+from onnxruntime.quantization.shape_inference import quant_pre_process
+from torch import nn
+from torch.nn import functional as F
+
+from martia.data import CachedTerrain
+from martia.evaluate import load
+from martia.train import LitSegmenter
+
+SIZE = 512
+
+
+class Exportable(nn.Module):
+    def __init__(self, module: LitSegmenter) -> None:
+        super().__init__()
+        self.model = module.model
+        self.factor = SIZE // module.hparams.size
+
+    def forward(self, image: torch.Tensor) -> torch.Tensor:
+        if self.factor > 1:
+            image = F.avg_pool2d(image, self.factor)  # the same as "area" resizing when the factor is whole
+        logits = self.model(image)
+        if self.factor > 1:
+            logits = F.interpolate(logits, scale_factor=float(self.factor), mode="bilinear", align_corners=False)
+        return logits
+
+
+def session(path: Path, threads: int = 4) -> ort.InferenceSession:
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = threads
+    return ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+
+
+def photos(count: int, seed: int = 0) -> np.ndarray:
+    """Training photos: the test must not influence the quantisation."""
+    data = CachedTerrain("msl_train")
+    rows = np.random.default_rng(seed).choice(len(data), count, replace=False)
+    return np.stack([data[int(i)][0].numpy() for i in rows]).astype(np.float32) / 255
+
+
+class Reader(CalibrationDataReader):
+    def __init__(self, images: np.ndarray) -> None:
+        self.items = iter([{"image": image[None]} for image in images])
+
+    def get_next(self):
+        return next(self.items, None)
+
+
+def classes(logits: np.ndarray) -> np.ndarray:
+    return np.where(logits[:, 4] > 0, 4, logits[:, :4].argmax(axis=1))
+
+
+def measure(path: Path, images: np.ndarray, reference: np.ndarray) -> dict:
+    run = session(path)
+    times, agree = [], []
+    run.run(None, {"image": images[:1]})
+    for image, expected in zip(images, reference, strict=True):
+        start = time.perf_counter()
+        logits = run.run(None, {"image": image[None]})[0]
+        times.append((time.perf_counter() - start) * 1000)
+        agree.append(float((classes(logits)[0] == expected).mean()))
+    return {
+        "file": path.name,
+        "megabytes": round(path.stat().st_size / 1e6, 2),
+        "cpu_ms_4_threads": round(float(np.median(times)), 1),
+        "same_class_as_pytorch": round(float(np.mean(agree)), 5),
+    }
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--checkpoint")
+    source.add_argument("--untrained", help="model name, random weights")
+    p.add_argument("--size", type=int, default=256, help="working size, only with --untrained")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--no-int8", action="store_true")
+    args = p.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    module = load(args.checkpoint) if args.checkpoint else LitSegmenter(args.untrained, args.size, pretrained=False)
+    net = Exportable(module.cpu().eval()).eval()
+    images = photos(12, seed=1)
+    with torch.no_grad():
+        expected = net(torch.from_numpy(images)).numpy()
+
+    full = args.out / "martia.onnx"
+    torch.onnx.export(
+        net,
+        (torch.from_numpy(images[:1]),),
+        str(full),
+        input_names=["image"],
+        output_names=["logits"],
+        opset_version=18,
+        external_data=False,
+    )
+    onnx.checker.check_model(str(full))
+    difference = float(np.abs(session(full).run(None, {"image": images[:1]})[0] - expected[:1]).max())
+    print(f"largest difference with PyTorch: {difference:.2e}")
+    if difference > 1e-2:
+        raise SystemExit("the exported model does not match PyTorch")
+
+    results = [measure(full, images, classes(expected))]
+    if not args.no_int8:
+        prepared, small = args.out / "prepared.onnx", args.out / "martia-int8.onnx"
+        quant_pre_process(str(full), str(prepared))
+        quantize_static(
+            str(prepared),
+            str(small),
+            Reader(photos(64, seed=2)),
+            quant_format=QuantFormat.QDQ,
+            activation_type=QuantType.QUInt8,
+            weight_type=QuantType.QInt8,
+            per_channel=True,
+            op_types_to_quantize=["Conv"],
+        )
+        prepared.unlink()
+        results.append(measure(small, images, classes(expected)))
+    for result in results:
+        print(json.dumps(result))
+    (args.out / "export.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

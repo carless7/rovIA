@@ -17,11 +17,12 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from martia.data import CACHE, SPLITS, parse_msl
+from martia.files import CACHE, SPLITS, parse_msl
 
 RAW = Path("data/raw")
 SIZE = 512
 VAL_SHARE = 0.12
+WORKERS, BLOCK = 8, 512
 
 
 def read_image(path: Path) -> np.ndarray:
@@ -60,21 +61,28 @@ def mer_example(job: tuple[str, str]) -> tuple[np.ndarray, np.ndarray, bool]:
 def save(name: str, jobs: list[tuple[str, str]], names: list[str], reader, target: str = "targets") -> np.ndarray:
     """Write the arrays and return the number of pixels of each value (0-4, none) for every photo."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    shape = (len(jobs), SIZE, SIZE)
-    images_path = CACHE / f"{name}_images.npy"
-    images = np.lib.format.open_memmap(images_path, "w+", np.uint8, shape) if not images_path.exists() else None
-    targets = np.lib.format.open_memmap(CACHE / f"{name}_{target}.npy", "w+", np.uint8, shape)
     counts, incomplete = np.zeros((len(jobs), 6), dtype=np.int64), 0
-    with ProcessPoolExecutor(10) as pool:
-        for i, (image, mask, complete) in enumerate(pool.map(reader, jobs, chunksize=16)):
-            if images is not None:
-                images[i] = image
-            targets[i] = mask
-            histogram = np.bincount(mask.ravel(), minlength=256)
-            counts[i, :5], counts[i, 5] = histogram[:5], histogram[255]
-            if histogram[:5].sum() + histogram[255] != mask.size:
-                raise ValueError(f"unexpected label values in {jobs[i]}")
-            incomplete += not complete
+    header = {"descr": "|u1", "fortran_order": False, "shape": (len(jobs), SIZE, SIZE)}
+    with (
+        ProcessPoolExecutor(WORKERS) as pool,
+        open(CACHE / f"{name}_images.npy", "wb") as images,
+        open(CACHE / f"{name}_{target}.npy", "wb") as targets,
+    ):
+        for file in (images, targets):
+            np.lib.format.write_array_header_1_0(file, header)
+        # Block by block: otherwise the workers get ahead of the disk and the results pile up in memory.
+        for start in range(0, len(jobs), BLOCK):
+            block = pool.map(reader, jobs[start : start + BLOCK], chunksize=16)
+            for i, (image, mask, complete) in enumerate(block, start):
+                images.write(image.tobytes())
+                targets.write(mask.tobytes())
+                histogram = np.bincount(mask.ravel(), minlength=256)
+                counts[i, :5], counts[i, 5] = histogram[:5], histogram[255]
+                if counts[i].sum() != mask.size:
+                    raise ValueError(f"unexpected label values in {jobs[i]}")
+                incomplete += not complete
+            if start // BLOCK % 5 == 0:
+                print(f"  {start + BLOCK} / {len(jobs)}", flush=True)
     (CACHE / f"{name}_names.txt").write_text("\n".join(names), encoding="utf-8")
     np.save(CACHE / f"{name}_{target}_counts.npy", counts)
     print(f"{name}/{target}: {len(jobs)} photos, {incomplete} without range or rover mask", flush=True)
