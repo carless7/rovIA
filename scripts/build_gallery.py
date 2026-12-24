@@ -46,23 +46,20 @@ def brighten(image: Image.Image) -> Image.Image:
 
 
 def automatic(count: int = 12) -> list[dict]:
-    items = []
-    for name, n in (("msl_min1", count - 3), ("mer_min1", 3)):
-        names = dataset(name).names
-        for i, k in enumerate(np.linspace(5, len(names) - 5, n).astype(int)):
-            kind = "other_rover" if name.startswith("mer") else "success"
-            text = {"en": "", "ca": ""}
-            items.append(
-                {
-                    "id": f"{name[:3]}-{i + 1:03d}",
-                    "set": name,
-                    "name": names[k],
-                    "kind": kind,
-                    "title": text,
-                    "note": text,
-                }
-            )
-    return items
+    """Validation photos spread over the sites. Development must not peek at the test."""
+    data = dataset("val")
+    text = {"en": "", "ca": ""}
+    return [
+        {
+            "id": f"val-{i:03d}",
+            "set": "val",
+            "name": data.names[data.rows[k]],
+            "kind": "success",
+            "title": text,
+            "note": text,
+        }
+        for i, k in enumerate(np.linspace(40, len(data) - 40, count).astype(int), 1)
+    ]
 
 
 def main() -> None:

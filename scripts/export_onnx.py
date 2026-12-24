@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import onnx
+import onnx.numpy_helper
 import onnxruntime as ort
 import torch
 from onnxruntime.quantization import CalibrationDataReader, QuantFormat, QuantType, quantize_static
@@ -105,6 +106,37 @@ def measure(path: Path, images: np.ndarray, reference: np.ndarray) -> dict:
     }
 
 
+def store_weights_in_8_bits(source: Path, target: Path) -> None:
+    """Keep the calculation in float32 but store the convolution weights as int8, one scale per output channel.
+
+    The file is almost four times smaller and nothing is calibrated. Quantising the activations to 8 bits as well
+    breaks this network: a few channels need a much wider range than the rest.
+    """
+    model = onnx.load(str(source))
+    graph = model.graph
+    weights = {node.input[1] for node in graph.node if node.op_type == "Conv"}
+    nodes = []
+    for tensor in [t for t in graph.initializer if t.name in weights]:
+        values = onnx.numpy_helper.to_array(tensor)
+        scale = np.abs(values).reshape(len(values), -1).max(axis=1) / 127
+        scale = np.where(scale == 0, 1, scale).astype(np.float32)
+        small = np.clip(np.round(values / scale[:, None, None, None]), -127, 127).astype(np.int8)
+        graph.initializer.remove(tensor)
+        graph.initializer.extend(
+            [
+                onnx.numpy_helper.from_array(small, f"{tensor.name}_int8"),
+                onnx.numpy_helper.from_array(scale, f"{tensor.name}_scale"),
+                onnx.numpy_helper.from_array(np.zeros(len(values), dtype=np.int8), f"{tensor.name}_zero"),
+            ]
+        )
+        inputs = [f"{tensor.name}_int8", f"{tensor.name}_scale", f"{tensor.name}_zero"]
+        nodes.append(onnx.helper.make_node("DequantizeLinear", inputs, [tensor.name], axis=0))
+    for node in reversed(nodes):
+        graph.node.insert(0, node)
+    onnx.checker.check_model(model)
+    onnx.save(model, str(target))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     source = p.add_mutually_exclusive_group(required=True)
@@ -140,7 +172,9 @@ def main() -> None:
     if difference > 1e-2:
         raise SystemExit("the exported model does not match PyTorch")
 
-    results = [measure(full, images, classes(expected))]
+    compact = args.out / "rovia-weights8.onnx"
+    store_weights_in_8_bits(full, compact)
+    results = [measure(full, images, classes(expected)), measure(compact, images, classes(expected))]
     if not args.no_int8:
         prepared, small = args.out / "prepared.onnx", args.out / "rovia-int8.onnx"
         quant_pre_process(str(full), str(prepared))

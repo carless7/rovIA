@@ -8,4 +8,3 @@
 # E3: how do we treat the rare classes?
 --name e3_mobilenet_weighted --model mobilenet_v3_large --epochs 12 --loss weighted
 --name e3_mobilenet_dice --model mobilenet_v3_large --epochs 12 --loss dice
---name e3_mobilenet_dice_rock --model mobilenet_v3_large --epochs 12 --loss dice --rock-boost 2

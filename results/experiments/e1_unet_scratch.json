@@ -1,0 +1,41 @@
+{
+  "name": "e1_unet_scratch",
+  "config": {
+    "model": "scratch",
+    "size": 256,
+    "batch": 16,
+    "accumulate": 1,
+    "epochs": 12,
+    "patience": 99,
+    "loss": "ce",
+    "lr": 0.001,
+    "encoder_lr": 0.0002,
+    "weight_decay": 0.01,
+    "freeze": false,
+    "no_pretrained": false,
+    "fraction": 1.0,
+    "rock_boost": 0.0,
+    "extra_overlap": false,
+    "init": null,
+    "seed": 0
+  },
+  "parameters": 3656525,
+  "trainable": 3656525,
+  "train_photos": 13500,
+  "val_photos": 2070,
+  "epochs_run": 12,
+  "stopped_by_deadline": false,
+  "minutes": 18.6,
+  "peak_gpu_gb": 0.77,
+  "validation": {
+    "loss": 0.24456,
+    "miou": 0.70772,
+    "accuracy": 0.94121,
+    "f1": 0.78591,
+    "iou_soil": 0.89597,
+    "iou_bedrock": 0.91503,
+    "iou_sand": 0.8088,
+    "iou_rock": 0.21108,
+    "iou_out": 0.82456
+  }
+}
