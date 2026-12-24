@@ -18,13 +18,18 @@ NAMES = {
 }
 VARIANTS = {
     "rovia.onnx": ("32 bits", "32 bits"),
-    "rovia-weights8.onnx": ("weights in 8 bits", "pesos en 8 bits"),
+    "rovia-weights8.onnx": ("weights in 8 bits (used here)", "pesos en 8 bits (el que fem servir)"),
     "rovia-int8.onnx": ("everything in 8 bits", "tot en 8 bits"),
 }
 
 
 def read(name: str):
     return json.loads((RESULTS / name).read_text(encoding="utf-8"))
+
+
+def rounded(value: float) -> float:
+    """Three decimals, rounded as in the figures and the README."""
+    return float(f"{value:.3f}")
 
 
 def text(pair: tuple[str, str]) -> dict:
@@ -62,8 +67,8 @@ def main() -> None:
             {
                 "id": key,
                 "name": text(name),
-                "val_miou": round(simple[key]["val"]["miou"], 4),
-                "test_miou": round(score["miou"], 4),
+                "val_miou": rounded(simple[key]["val"]["miou"]),
+                "test_miou": rounded(score["miou"]),
                 "iou": {k: round(v or 0, 4) for k, v in zip(KEYS, score["iou"], strict=True)},
                 "parameters": None,
                 "selected": False,
@@ -78,8 +83,8 @@ def main() -> None:
             {
                 "id": run,
                 "name": name_of(config),
-                "val_miou": validation[run]["miou"],
-                "test_miou": score["miou"],
+                "val_miou": rounded(validation[run]["miou"]),
+                "test_miou": rounded(score["miou"]),
                 "iou": {k: score[k] for k in KEYS},
                 "parameters": validation[run]["parameters"],
                 "selected": run == test["selected"],
@@ -89,7 +94,7 @@ def main() -> None:
         {
             "variant": text(VARIANTS[v["file"]]),
             "megabytes": v["megabytes"],
-            "test_miou": v["msl_min1"]["miou"],
+            "test_miou": rounded(v["msl_min1"]["miou"]),
             "cpu_ms": v["cpu_ms_4_threads"],
         }
         for v in read("export.json")

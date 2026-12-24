@@ -1,0 +1,251 @@
+{
+ "final": true,
+ "test_images": 322,
+ "without_rock": {
+  "val": 0.9057,
+  "test": 0.8641,
+  "rock_share": 0.002
+ },
+ "routes": {
+  "trips": 1216,
+  "avoidable": 54,
+  "solved": 0.2593,
+  "danger_straight": 0.2595,
+  "danger_route": 0.1098
+ },
+ "models": [
+  {
+   "id": "majority",
+   "name": {
+    "en": "Always the most common class",
+    "ca": "Sempre la classe més comuna"
+   },
+   "val_miou": 0.125,
+   "test_miou": 0.077,
+   "iou": {
+    "soil": 0,
+    "bedrock": 0.3089,
+    "sand": 0,
+    "big_rock": 0
+   },
+   "parameters": null,
+   "selected": false
+  },
+  {
+   "id": "random_forest",
+   "name": {
+    "en": "Random forest",
+    "ca": "Bosc aleatori (random forest)"
+   },
+   "val_miou": 0.387,
+   "test_miou": 0.41,
+   "iou": {
+    "soil": 0.5617,
+    "bedrock": 0.4876,
+    "sand": 0.5467,
+    "big_rock": 0.0444
+   },
+   "parameters": null,
+   "selected": false
+  },
+  {
+   "id": "e2_mobilenet_random",
+   "name": {
+    "en": "U-Net with MobileNetV3, 256 px, from scratch",
+    "ca": "U-Net amb MobileNetV3, 256 px, des de zero"
+   },
+   "val_miou": 0.703,
+   "test_miou": 0.63,
+   "iou": {
+    "soil": 0.8641,
+    "bedrock": 0.784,
+    "sand": 0.7463,
+    "big_rock": 0.1246
+   },
+   "parameters": 3668197,
+   "selected": false
+  },
+  {
+   "id": "e1_unet_scratch",
+   "name": {
+    "en": "U-Net of our own, 256 px",
+    "ca": "U-Net pròpia, 256 px"
+   },
+   "val_miou": 0.708,
+   "test_miou": 0.654,
+   "iou": {
+    "soil": 0.8849,
+    "bedrock": 0.7956,
+    "sand": 0.7957,
+    "big_rock": 0.1389
+   },
+   "parameters": 3656525,
+   "selected": false
+  },
+  {
+   "id": "e2_mobilenet_frozen",
+   "name": {
+    "en": "U-Net with MobileNetV3, 256 px, frozen encoder",
+    "ca": "U-Net amb MobileNetV3, 256 px, encoder congelat"
+   },
+   "val_miou": 0.755,
+   "test_miou": 0.653,
+   "iou": {
+    "soil": 0.8896,
+    "bedrock": 0.8037,
+    "sand": 0.8048,
+    "big_rock": 0.1149
+   },
+   "parameters": 3668197,
+   "selected": false
+  },
+  {
+   "id": "e3_mobilenet_weighted",
+   "name": {
+    "en": "U-Net with MobileNetV3, 256 px, weighted loss",
+    "ca": "U-Net amb MobileNetV3, 256 px, pèrdua ponderada"
+   },
+   "val_miou": 0.8,
+   "test_miou": 0.666,
+   "iou": {
+    "soil": 0.91,
+    "bedrock": 0.812,
+    "sand": 0.8474,
+    "big_rock": 0.0939
+   },
+   "parameters": 3668197,
+   "selected": false
+  },
+  {
+   "id": "e4_mobilenet_512",
+   "name": {
+    "en": "U-Net with MobileNetV3, 512 px, dice loss",
+    "ca": "U-Net amb MobileNetV3, 512 px, pèrdua Dice"
+   },
+   "val_miou": 0.802,
+   "test_miou": 0.67,
+   "iou": {
+    "soil": 0.9164,
+    "bedrock": 0.8108,
+    "sand": 0.8595,
+    "big_rock": 0.0948
+   },
+   "parameters": 3668197,
+   "selected": false
+  },
+  {
+   "id": "e6_mobilenet_tuned",
+   "name": {
+    "en": "U-Net with MobileNetV3, 256 px, dice loss, tuned settings",
+    "ca": "U-Net amb MobileNetV3, 256 px, pèrdua Dice, paràmetres ajustats"
+   },
+   "val_miou": 0.804,
+   "test_miou": 0.665,
+   "iou": {
+    "soil": 0.9096,
+    "bedrock": 0.7996,
+    "sand": 0.8411,
+    "big_rock": 0.1082
+   },
+   "parameters": 3668197,
+   "selected": false
+  },
+  {
+   "id": "e5_segformer_finetuned",
+   "name": {
+    "en": "SegFormer-B0, 256 px",
+    "ca": "SegFormer-B0, 256 px"
+   },
+   "val_miou": 0.804,
+   "test_miou": 0.671,
+   "iou": {
+    "soil": 0.9175,
+    "bedrock": 0.8072,
+    "sand": 0.8411,
+    "big_rock": 0.1191
+   },
+   "parameters": 3715429,
+   "selected": false
+  },
+  {
+   "id": "e2_resnet18_finetuned",
+   "name": {
+    "en": "U-Net with ResNet-18, 256 px",
+    "ca": "U-Net amb ResNet-18, 256 px"
+   },
+   "val_miou": 0.806,
+   "test_miou": 0.663,
+   "iou": {
+    "soil": 0.9054,
+    "bedrock": 0.8075,
+    "sand": 0.838,
+    "big_rock": 0.1029
+   },
+   "parameters": 12719477,
+   "selected": false
+  },
+  {
+   "id": "e2_mobilenet_finetuned",
+   "name": {
+    "en": "U-Net with MobileNetV3, 256 px",
+    "ca": "U-Net amb MobileNetV3, 256 px"
+   },
+   "val_miou": 0.808,
+   "test_miou": 0.672,
+   "iou": {
+    "soil": 0.9112,
+    "bedrock": 0.8146,
+    "sand": 0.8508,
+    "big_rock": 0.1122
+   },
+   "parameters": 3668197,
+   "selected": false
+  },
+  {
+   "id": "e3_mobilenet_dice",
+   "name": {
+    "en": "U-Net with MobileNetV3, 256 px, dice loss",
+    "ca": "U-Net amb MobileNetV3, 256 px, pèrdua Dice"
+   },
+   "val_miou": 0.808,
+   "test_miou": 0.676,
+   "iou": {
+    "soil": 0.9169,
+    "bedrock": 0.8186,
+    "sand": 0.8569,
+    "big_rock": 0.1119
+   },
+   "parameters": 3668197,
+   "selected": true
+  }
+ ],
+ "deployment": [
+  {
+   "variant": {
+    "en": "32 bits",
+    "ca": "32 bits"
+   },
+   "megabytes": 15.14,
+   "test_miou": 0.676,
+   "cpu_ms": 20.6
+  },
+  {
+   "variant": {
+    "en": "weights in 8 bits (used here)",
+    "ca": "pesos en 8 bits (el que fem servir)"
+   },
+   "megabytes": 4.34,
+   "test_miou": 0.672,
+   "cpu_ms": 26.8
+  },
+  {
+   "variant": {
+    "en": "everything in 8 bits",
+    "ca": "tot en 8 bits"
+   },
+   "megabytes": 4.09,
+   "test_miou": 0.084,
+   "cpu_ms": 27.2
+  }
+ ]
+}

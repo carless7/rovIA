@@ -1,6 +1,6 @@
 """Write the web gallery described in docs/contract.md.
 
-Usage: python scripts/build_gallery.py --checkpoint logs/runs/<name>/best.ckpt --items web/gallery-items.json
+Usage: python scripts/build_gallery.py --model web/public/model/rovia.onnx --items web/gallery-items.json
 
 The items file is a list of {"id", "set", "name", "kind", "title", "note"}. Without it, a first version is picked
 automatically, only good for development.
@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -62,13 +63,30 @@ def automatic(count: int = 12) -> list[dict]:
     ]
 
 
+def network(path: Path) -> Callable[[CachedTerrain], tuple[torch.Tensor, torch.Tensor]]:
+    """Logits and label of a one-photo data set. With the ONNX file, the page shows what the browser computes."""
+    if path.suffix == ".ckpt":
+        module = load(path)
+        return lambda data: next(predict([module], data))
+    import onnxruntime as ort
+
+    session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+
+    def answer(data: CachedTerrain) -> tuple[torch.Tensor, torch.Tensor]:
+        image, target = data[0]
+        values = image[None].numpy().astype(np.float32) / 255
+        return torch.from_numpy(session.run(None, {"image": values})[0]), target[None]
+
+    return answer
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--checkpoint", required=True)
+    p.add_argument("--model", type=Path, required=True, help="the published ONNX file, or a checkpoint")
     p.add_argument("--items", type=Path)
     args = p.parse_args()
     items = json.loads(args.items.read_text(encoding="utf-8")) if args.items else automatic()
-    module = load(args.checkpoint)
+    answer = network(args.model)
     if OUT.exists():
         shutil.rmtree(OUT)
     result = []
@@ -76,7 +94,7 @@ def main() -> None:
         full: CachedTerrain = dataset(item["set"])
         position = [full.names[r] for r in full.rows].index(item["name"])
         full.rows = full.rows[[position]]
-        logits, target = next(predict([module], full))
+        logits, target = answer(full)
         prediction, confidence = (t[0].cpu() for t in decode(logits))
         label = target[0].cpu()
         terrain = torch.where(label < TERRAIN, label, 255)

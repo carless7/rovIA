@@ -108,12 +108,12 @@
   },
   "live.button": { "en": "Run on this photo", "ca": "Executa-la en aquesta foto" },
   "live.again": { "en": "Run again", "ca": "Torna-la a executar" },
-  "live.download": { "en": "Downloading: {percent} %", "ca": "S'està baixant: {percent} %" },
+  "live.download": { "en": "Downloading: {percent}%", "ca": "S'està baixant: {percent} %" },
   "live.starting": { "en": "Starting…", "ca": "S'està engegant…" },
   "live.running": { "en": "Running…", "ca": "S'està executant…" },
   "live.done": {
-    "en": "Done in {ms} ms on your device, with {backend}. {percent} % of the pixels match the colours computed beforehand.",
-    "ca": "Fet en {ms} ms al teu dispositiu, amb {backend}. El {percent} % dels píxels coincideix amb els colors calculats abans."
+    "en": "Done in {ms} ms on your device, with {backend}. {percent}% of the pixels match the colours computed beforehand.",
+    "ca": "Fet en {ms} ms al teu dispositiu, amb {backend}. El {percent} % dels píxels coincideix amb els colors calculats abans."
   },
   "live.webgpu": { "en": "WebGPU", "ca": "WebGPU" },
   "live.wasm": { "en": "WebAssembly (threads: {threads})", "ca": "WebAssembly (fils: {threads})" },
@@ -154,7 +154,7 @@
   "fails.otherRover": { "en": "Photos from other rovers", "ca": "Fotos d'altres rovers" },
   "fails.otherRoverText": {
     "en": "The network only learned from Curiosity. These cameras and places are new to it.",
-    "ca": "La xarxa només ha après de Curiosity. Aquestes càmeres i aquests llocs són nous per a ella."
+    "ca": "La xarxa només ha après del Curiosity. Aquestes càmeres i aquests llocs són nous per a ella."
   },
   "fails.none": { "en": "There are no examples here yet.", "ca": "Encara no hi ha exemples." },
   "fails.network": { "en": "network", "ca": "xarxa" },
@@ -162,8 +162,8 @@
   "fails.photo": { "en": "photo", "ca": "foto" },
   "fails.slider": { "en": "Compare {left} and {right}", "ca": "Compara {left} i {right}" },
   "fails.scores": {
-    "en": "Pixels right: {accuracy} %. Mean overlap (mIoU): {miou}.",
-    "ca": "Píxels encertats: {accuracy} %. Solapament mitjà (mIoU): {miou}."
+    "en": "Pixels right: {accuracy}%. Mean overlap (mIoU): {miou}.",
+    "ca": "Píxels encertats: {accuracy} %. Solapament mitjà (mIoU): {miou}."
   },
   "fails.open": { "en": "Plan a route here", "ca": "Planifica-hi una ruta" },
 
@@ -204,6 +204,15 @@
   "how.testMiou": { "en": "Test mIoU", "ca": "mIoU de prova" },
   "how.parameters": { "en": "Parameters", "ca": "Paràmetres" },
   "how.selected": { "en": "used on this page", "ca": "el d'aquesta pàgina" },
+  "how.rockText": {
+    "en": "The test scores are lower mostly because of big rock. It is only {share}% of the test, and the network takes some cliffs for it that the experts call bedrock. Without that class, the mean of our model is {val} in validation and {test} in the test.",
+    "ca": "Els resultats de la prova són més baixos sobretot per la roca gran. Només és el {share} % de la prova, i la xarxa hi confon alguns penya-segats que els experts anomenen roca mare. Sense aquesta classe, la mitjana del nostre model és {val} a la validació i {test} a la prova."
+  },
+  "how.routes": { "en": "Do the routes help?", "ca": "Serveixen, les rutes?" },
+  "how.routesText": {
+    "en": "We planned {trips} trips on the test photos and checked them against the experts' labels. In {avoidable} of them, going straight meant crossing sand or rock although a clean way existed. The route was clean in {solved}% of those, and the part of the way in danger went from {straight}% to {route}%.",
+    "ca": "Hem planificat {trips} viatges a les fotos de prova i els hem comparat amb l'etiqueta dels experts. En {avoidable}, anar recte volia dir trepitjar sorra o roca tot i que hi havia un camí net. La ruta va ser neta en el {solved} % d'aquests casos, i la part del camí amb perill va passar del {straight} % al {route} %."
+  },
   "how.deployment": { "en": "Making it small", "ca": "Fer-lo petit" },
   "how.deploymentText": {
     "en": "The same model saved in different number formats. Times are for one photo on a processor, without a graphics card.",

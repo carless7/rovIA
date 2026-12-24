@@ -188,8 +188,8 @@ const tests = {
     const text = await page.locator("#live-text").innerText();
     console.log(`       ${text}`);
     // A trained model has to give the same labels here as in Python. The toy model of dev-data does not.
-    const match = Number(text.match(/([\d.]+) %/)[1]);
-    if (read("model/model.json").trained) assert.ok(match >= 99, `only ${match} % of the pixels match`);
+    const match = Number(text.match(/([\d.]+)%/)[1]);
+    if (read("model/model.json").trained) assert.ok(match >= 99.5, `only ${match}% of the pixels match`);
     assert.match(await readout(page), /\w/); // a route, or the reason why there is none
     await page.waitForTimeout(2500);
     await shot(page, "live");
@@ -215,6 +215,8 @@ const tests = {
     results = {
       final: true,
       test_images: 7,
+      without_rock: { val: 0.75, test: 0.5, rock_share: 0.002 },
+      routes: { trips: 100, avoidable: 10, solved: 0.5, danger_straight: 0.25, danger_route: 0.125 },
       models: ["A", "B"].map((name, i) => ({
         id: name,
         name: { en: `Model ${name}`, ca: `Model ${name}` },

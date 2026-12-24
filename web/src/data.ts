@@ -40,6 +40,10 @@ export interface Gallery {
 export interface Results {
   final: boolean;
   test_images: number;
+  /** Mean of soil, bedrock and sand, and how much of the test is big rock. */
+  without_rock: { val: number; test: number; rock_share: number };
+  /** Trips on the test photos. Avoidable: the straight line crosses sand or rock, and a clean way exists. */
+  routes: { trips: number; avoidable: number; solved: number; danger_straight: number; danger_route: number };
   models: {
     id: string;
     name: Text;

@@ -1,0 +1,174 @@
+[
+ {
+  "id": "sand-tongue",
+  "set": "msl_min1",
+  "name": "NLB_512555058EDR_F0532644NCAM00264M1",
+  "kind": "success",
+  "title": {
+   "en": "A tongue of sand",
+   "ca": "Una llengua de sorra"
+  },
+  "note": {
+   "en": "Curiosity stands on sand, with firm rock on both sides. The network draws the edge almost where the experts do.",
+   "ca": "El Curiosity és damunt la sorra, amb roca ferma a banda i banda. La xarxa dibuixa la vora gairebé on la posen els experts."
+  },
+  "figure": true
+ },
+ {
+  "id": "rock-shore",
+  "set": "msl_min1",
+  "name": "NLB_493996330EDR_F0491846NCAM00385M1",
+  "kind": "success",
+  "title": {
+   "en": "The rocky shore",
+   "ca": "La riba de roca"
+  },
+  "note": {
+   "en": "Sand on the left, bedrock on the right. Click at the top left to see the route follow the rock before crossing.",
+   "ca": "Sorra a l'esquerra, roca mare a la dreta. Clica a dalt a l'esquerra i veuràs com la ruta segueix la roca abans de creuar."
+  }
+ },
+ {
+  "id": "stone-log",
+  "set": "msl_min1",
+  "name": "NLB_556756308EDR_F0651642NCAM00285M1",
+  "kind": "success",
+  "title": {
+   "en": "A rock like a log",
+   "ca": "Una roca com un tronc"
+  },
+  "note": {
+   "en": "The network finds the whole rock, and the route goes around it. Small rocks are another story: it misses most of them.",
+   "ca": "La xarxa troba la roca sencera i la ruta la voreja. Amb les petites no passa el mateix: se n'hi escapen la majoria."
+  },
+  "figure": true
+ },
+ {
+  "id": "stepping-stones",
+  "set": "msl_min1",
+  "name": "NLB_541043637EDR_F0611140NCAM00653M1",
+  "kind": "success",
+  "title": {
+   "en": "Stepping stones",
+   "ca": "Pedres per travessar"
+  },
+  "note": {
+   "en": "Slabs of bedrock in a sea of sand. The network joins some that the experts keep apart, so it sees more firm ground than there is.",
+   "ca": "Lloses de roca mare en un mar de sorra. La xarxa n'ajunta algunes que els experts separen, i per això veu més terra ferma de la que hi ha."
+  }
+ },
+ {
+  "id": "open-ground",
+  "set": "msl_min1",
+  "name": "NLB_436384026EDR_F0211362NCAM00279M1",
+  "kind": "success",
+  "title": {
+   "en": "Nothing to avoid",
+   "ca": "Res a esquivar"
+  },
+  "note": {
+   "en": "Soil and flat bedrock, both safe. Here the route hardly bends, because there is no reason to.",
+   "ca": "Sòl i roca mare plana, tots dos segurs. Aquí la ruta gairebé no es torça, perquè no cal."
+  }
+ },
+ {
+  "id": "spirit-dune",
+  "set": "mer_min1",
+  "name": "2n137028119eff4100p1827l0m1",
+  "kind": "other_rover",
+  "title": {
+   "en": "A dune in front of Spirit",
+   "ca": "Una duna davant del Spirit"
+  },
+  "note": {
+   "en": "The network trained only with photos from Curiosity. It has never seen this rover's camera, and still separates the dune from the soil.",
+   "ca": "La xarxa només ha après amb fotos del Curiosity. No havia vist mai la càmera d'aquest rover, i tot i així separa la duna del sòl."
+  },
+  "figure": true
+ },
+ {
+  "id": "opportunity-pavement",
+  "set": "mer_min1",
+  "name": "1n288519584eff98j5p1925l0m1",
+  "kind": "other_rover",
+  "title": {
+   "en": "Opportunity's pavement",
+   "ca": "El paviment de l'Opportunity"
+  },
+  "note": {
+   "en": "Cracked bedrock with dark sand around it. Almost every pixel agrees with the experts, on a rover that the network did not know.",
+   "ca": "Roca mare esquerdada amb sorra fosca al voltant. Gairebé tots els píxels coincideixen amb els experts, en un rover que la xarxa no coneixia."
+  }
+ },
+ {
+  "id": "spirit-rocks",
+  "set": "mer_min1",
+  "name": "2n130900315eff1100p1901l0m1",
+  "kind": "other_rover",
+  "title": {
+   "en": "Spirit's dark rocks",
+   "ca": "Les roques fosques del Spirit"
+  },
+  "note": {
+   "en": "The network finds the rocks but draws them too large. For a route, that is the good side to be wrong on.",
+   "ca": "La xarxa troba les roques, però les dibuixa massa grosses. Per a una ruta, és el costat bo d'equivocar-se."
+  }
+ },
+ {
+  "id": "cliff",
+  "set": "msl_min1",
+  "name": "NLB_493998022EDR_F0491876NCAM00257M1",
+  "kind": "failure",
+  "title": {
+   "en": "Cliff or big rock?",
+   "ca": "Penya-segat o roca gran?"
+  },
+  "note": {
+   "en": "The network calls this wall big rock, and the experts bedrock. Five photos like this one hold almost three quarters of the false alarms of big rock.",
+   "ca": "La xarxa diu roca gran a aquesta paret, i els experts roca mare. Cinc fotos com aquesta tenen gairebé tres quartes parts de les falses alarmes de roca gran."
+  }
+ },
+ {
+  "id": "hidden-sand",
+  "set": "msl_min1",
+  "name": "NLB_527821074EDR_F0580000NCAM07753M1",
+  "kind": "failure",
+  "title": {
+   "en": "The sand between the slabs",
+   "ca": "La sorra entre les lloses"
+  },
+  "note": {
+   "en": "The experts mark the sand between the slabs. The network paints everything as bedrock, with 99.7% confidence: its doubts give no warning here.",
+   "ca": "Els experts marquen la sorra que hi ha entre les lloses. La xarxa ho pinta tot com a roca mare, amb un 99,7 % de confiança: aquí els seus dubtes no avisen."
+  },
+  "figure": true
+ },
+ {
+  "id": "smooth-ground",
+  "set": "msl_min1",
+  "name": "NLB_613584326EDR_F0760568NCAM00281M1",
+  "kind": "failure",
+  "title": {
+   "en": "Smooth, but not sand",
+   "ca": "Llis, però no és sorra"
+  },
+  "note": {
+   "en": "Smooth ground looks like sand to the network. The experts say it is soil, so the planner avoids ground that was safe.",
+   "ca": "La xarxa pren per sorra un terra que és llis. Els experts diuen que és sòl, i per això el planificador evita un terreny que era segur."
+  }
+ },
+ {
+  "id": "opportunity-slope",
+  "set": "mer_min1",
+  "name": "1n455242837effcdibp1964l0m1",
+  "kind": "failure",
+  "title": {
+   "en": "Every pixel wrong",
+   "ca": "Tots els píxels malament"
+  },
+  "note": {
+   "en": "Soil for the network, bedrock for the experts. The route hardly changes, because a rover can drive on both.",
+   "ca": "Sòl per a la xarxa, roca mare per als experts. La ruta gairebé no canvia, perquè un rover pot passar per tots dos."
+  }
+ }
+]

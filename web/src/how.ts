@@ -47,7 +47,7 @@ export function renderResults(results: Results | null, untrained: boolean): void
     );
     return;
   }
-  const { models, deployment } = results;
+  const { models, deployment, routes, without_rock: rockless } = results;
   const nodes: Node[] = [];
   if (models.length) {
     const names = models.map((model) =>
@@ -66,6 +66,27 @@ export function renderResults(results: Results | null, untrained: boolean): void
         })),
         { title: t("how.parameters"), cells: models.map((m) => cell(m.parameters, 0)), numeric: true },
       ]),
+      h(
+        "p",
+        { class: "lead" },
+        t("how.rockText", {
+          share: number(rockless.rock_share * 100, 1),
+          val: number(rockless.val, 2),
+          test: number(rockless.test, 2),
+        }),
+      ),
+      h("h3", {}, t("how.routes")),
+      h(
+        "p",
+        { class: "lead" },
+        t("how.routesText", {
+          trips: number(routes.trips),
+          avoidable: number(routes.avoidable),
+          solved: number(routes.solved * 100),
+          straight: number(routes.danger_straight * 100),
+          route: number(routes.danger_route * 100),
+        }),
+      ),
     );
   }
   if (deployment.length) {
