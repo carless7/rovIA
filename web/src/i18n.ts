@@ -9,9 +9,10 @@ let lang: Lang = "en";
 
 export const language = (): Lang => lang;
 
-/** The text for a key, with {name} replaced by the values given. */
+/** The text for a key, with {name} and other marks replaced by the values given. */
 export function t(key: Key, values: Record<string, string | number> = {}): string {
-  return strings[key][lang].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
+  const known: Record<string, string | number> = { name: site.name, ...values };
+  return strings[key][lang].replace(/\{(\w+)\}/g, (_, name: string) => String(known[name] ?? ""));
 }
 
 /** A text that comes from the data files, which may be missing in one language. */
@@ -27,7 +28,6 @@ export function number(value: number, digits = 0): string {
 /** Fills every element with data-i18n (text) or data-i18n-label (accessible name). */
 export function translatePage(): void {
   document.documentElement.lang = lang;
-  document.title = t("title", { name: site.name });
   for (const node of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
     node.textContent = t(node.dataset.i18n as Key);
   }
