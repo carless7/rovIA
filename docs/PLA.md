@@ -33,21 +33,19 @@ Punts que condicionen el projecte:
 - **La còpia de Hugging Face no serveix per separar per ubicació**, perquè no porta els noms de fitxer. Farem servir el zip oficial.
 - **No cal baixar els 16 GB.** El servidor permet demanar trossos del zip: etiquetes d'entrenament 74 MB, etiquetes de test 6 MB, màscares del rover 38 MB, i uns 330 KB per foto.
 - **El test és més fàcil que la realitat**, perquè només compta els píxels on tots els experts coincideixen.
-- **Encara no sabem** quants píxels hi ha de cada classe. Esperem poques roques grans, però s'ha de mesurar.
+- **Les roques grans són molt poques.** Dels píxels etiquetats per entrenar, el 50% són roca mare, el 38% sòl, l'11% sorra i només el 0,9% roca gran. Al test encara n'hi ha menys: el 0,2%.
 
 ## 3. Bloquejants
 
-| # | Què ens falta | Què atura | Com es desbloqueja | Qui |
-|---|---|---|---|---|
-| B1 | Enunciat, rúbrica i data d'entrega | El calendari i el format final | Preguntar-ho al professor | Tu |
-| B2 | Permís per baixar una mostra (uns 200 MB) | Fase 2 | Un sí | Tu |
-| B3 | On es gestiona el DNS de `carles.sh` | Només el subdomini, a la fase 6 | Mirar el proveïdor | Tu |
-| B4 | GPU per als entrenaments llargs | Fase 4 | RTX 3050 de 4 GB per a proves; Colab per a la resta | Tots dos |
-| B5 | Dades completes (uns 6 GB) | Fase 4 | Baixar-les un cop i reduir-les | Tots dos |
+| # | Què ens falta | Què atura | Estat |
+|---|---|---|---|
+| B1 | Enunciat, rúbrica i data d'entrega | El calendari i el format final | Pendent: preguntar-ho al professor |
+| B2 | Permís per baixar les dades | Fases 2 i 4 | Resolt |
+| B3 | On es gestiona el DNS de `carles.sh` | Només el subdomini | Resolt: Cloudflare Workers |
+| B4 | GPU per als entrenaments llargs | Fase 4 | Resolt: n'hi ha prou amb la RTX 3050 de 4 GB |
+| B5 | Dades completes (uns 6 GB) | Fase 4 | Resolt: baixades i reduïdes a 512 píxels |
 
 **Preguntes per al professor:** data i format d'entrega, individual o en equip, si accepta segmentació i models preentrenats, idioma, i si cal declarar l'ús d'eines d'IA.
-
-**Cap bloquejant atura les fases 0 i 1.**
 
 ## 4. Què podem fer i quan
 
@@ -191,7 +189,7 @@ Tot s'executa al navegador de qui visita la web, sense servidor: pàgina estàti
 
 ### Allotjament
 
-**Proposta: Cloudflare Pages.** És gratuït, admet domini propi i permet configurar les capçaleres que cal perquè el model faci servir diversos nuclis. [Cada fitxer pot fer 25 MB com a màxim](https://developers.cloudflare.com/pages/platform/limits/). GitHub Pages és l'alternativa si vols un compte menys, però no permet configurar aquestes capçaleres.
+**Un Worker de Cloudflare només per a rovIA**, que serveix fitxers estàtics a `rovia.carles.sh` i no toca la web de `carles.sh`. Cloudflare recomana Workers en comptes de Pages per als projectes nous. Permet configurar les capçaleres que calen perquè el model faci servir diversos nuclis, i [cada fitxer pot fer 25 MiB com a màxim](https://developers.cloudflare.com/workers/platform/limits/). La configuració és a `web/cloudflare.config.ts`. **Encara no s'ha publicat res.**
 
 ### Pantalles
 
@@ -262,7 +260,7 @@ Portarem un vídeo de la demo per si falla la connexió.
 - **AI4Mars:** Zenodo indica CC BY 4.0. Una còpia de Hugging Face diu CC0; seguim la més estricta i citem els autors.
 - **Pesos preentrenats:** cal revisar la llicència de cadascun abans de publicar-lo, sobretot la de SegFormer.
 - **Material del curs:** mai al repositori.
-- **El nostre codi:** falta triar llicència.
+- **El nostre codi:** MIT.
 
 ## 13. Decisions
 
@@ -270,8 +268,8 @@ Portarem un vídeo de la demo per si falla la connexió.
 |---|---|
 | Projecte: copilot per a un rover de Mart | Decidit |
 | Repositori públic `rovIA`, sense material del curs | Decidit |
-| Començar en local i deixar Colab per a després | Decidit |
-| Web estàtica amb el model al navegador | Proposat |
-| Cloudflare Pages | Proposat, depèn de B3 |
-| Idioma de la web | Per decidir; proposta: anglès |
-| Llicència del codi | Per decidir; proposta: MIT |
+| Entrenar en local; Colab, només si cal | Decidit |
+| Web estàtica amb el model al navegador | Decidit |
+| Idiomes de la web: anglès i català | Decidit |
+| Llicència del codi: MIT | Decidit |
+| Worker de Cloudflare a `rovia.carles.sh` | Preparat; falta decidir quan es publica |

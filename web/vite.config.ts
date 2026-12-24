@@ -21,6 +21,7 @@ const texts: Plugin = {
           return tag + strings[key].en.replace("{name}", site.name);
         })
         .replaceAll("%NAME%", site.name)
+        .replaceAll("%ADDRESS%", `https://${site.domain}`)
         .replaceAll("%REPOSITORY%", site.repository),
   },
 };

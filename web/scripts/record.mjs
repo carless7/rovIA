@@ -2,7 +2,8 @@
  * Films a short tour of the built app, for the README and as a backup of the live demo.
  *   npm run build && node scripts/record.mjs <folder> <language> <photo>:<x>,<y>:<x>,<y> <photo>:<x>,<y> ...
  * Each photo is followed by the destinations to click, as fractions of its width and height.
- * Writes one PNG per change on screen and frames.json with the seconds at which each one appeared.
+ * Writes one PNG per change on screen and frames.json with the seconds at which each one appeared, and social.jpg, the
+ * picture that other sites show next to a link (copy it to public/).
  * scripts/make_gif.py turns the folder into a GIF.
  */
 
@@ -35,6 +36,11 @@ const ready = () => page.locator("#readout .length").waitFor();
 await ready();
 await page.click(`[data-id="${stops[0].id}"]`);
 await page.waitForTimeout(3000);
+await page.setViewportSize({ width: 1200, height: 630 });
+await page.waitForTimeout(500);
+await page.screenshot({ path: join(out, "social.jpg"), quality: 85, type: "jpeg" });
+await page.setViewportSize({ width: 1200, height: 860 });
+await page.waitForTimeout(500);
 
 // The page has no mouse pointer in a recording, so one is drawn on top. The rules of the page do not allow
 // inline styles in HTML, but do allow changing them from a script.
