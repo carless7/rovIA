@@ -36,6 +36,7 @@ from .planner import (
     straight_line,
 )
 from .train import EVAL_SIZE, LitSegmenter
+from .uncertainty import summary
 
 SETS = ("val", "msl_min1", "msl_min2", "msl_min3", "mer_min1", "mer_min2", "mer_min3")
 
@@ -160,6 +161,7 @@ def evaluate(modules: list[LitSegmenter], name: str, routes: bool = False, flip:
                     "accuracy": one["accuracy"],
                     "miou": one["miou"],
                     "labelled": int(matrix.sum()),
+                    "matrix": matrix.flatten().tolist(),
                     "confidence": float(confidence[k][terrain[k] != 255].mean()) if matrix.sum() else None,
                 }
             )
@@ -172,6 +174,8 @@ def evaluate(modules: list[LitSegmenter], name: str, routes: bool = False, flip:
     result["reliability"] = reliability.result()
     if routes:
         result["routes"] = summarise_routes(found)
+    matrices = np.array([p["matrix"] for p in photos]).reshape(-1, TERRAIN, TERRAIN)
+    result["uncertainty"] = summary(matrices, [p["name"] for p in photos])
     result["per_photo"] = photos
     return result
 
@@ -188,7 +192,17 @@ def main() -> None:
     for name in args.set:
         result = evaluate(modules, name, args.routes, args.flip)
         short = {k: result[k] for k in ("set", "photos", "accuracy", "miou", "iou", "pixels")}
-        print(json.dumps({**short, "ece": result["reliability"]["ece"], "routes": result.get("routes")}), flush=True)
+        print(
+            json.dumps(
+                {
+                    **short,
+                    "ece": result["reliability"]["ece"],
+                    "uncertainty": result["uncertainty"],
+                    "routes": result.get("routes"),
+                }
+            ),
+            flush=True,
+        )
         if args.out:
             args.out.mkdir(parents=True, exist_ok=True)
             (args.out / f"{name}.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
