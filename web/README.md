@@ -44,7 +44,7 @@ are in the dashboard, in the Worker `rovia`, under Settings > Build:
 | Build command | `npm run build` |
 | Deploy command | `npx cf deploy ./dist` |
 
-The Cloudflare CLI needs Node 22.19 or newer. This checks everything on your computer, without an account:
+The Cloudflare CLI needs Node 22.19 or newer, and `.nvmrc` fixes the version that builds the page. This checks everything on your computer, without an account:
 
 ```sh
 npm run build && npx cf deploy ./dist --dry-run
