@@ -1,0 +1,41 @@
+{
+  "name": "e2_mobilenet_random",
+  "config": {
+    "model": "mobilenet_v3_large",
+    "size": 256,
+    "batch": 16,
+    "accumulate": 1,
+    "epochs": 12,
+    "patience": 99,
+    "loss": "ce",
+    "lr": 0.001,
+    "encoder_lr": 0.0002,
+    "weight_decay": 0.01,
+    "freeze": false,
+    "no_pretrained": true,
+    "fraction": 1.0,
+    "rock_boost": 0.0,
+    "extra_overlap": false,
+    "init": null,
+    "seed": 0
+  },
+  "parameters": 3668197,
+  "trainable": 3668197,
+  "train_photos": 13500,
+  "val_photos": 2070,
+  "epochs_run": 12,
+  "stopped_by_deadline": false,
+  "minutes": 22.3,
+  "peak_gpu_gb": 1.04,
+  "validation": {
+    "loss": 0.25495,
+    "miou": 0.70293,
+    "accuracy": 0.93647,
+    "f1": 0.7882,
+    "iou_soil": 0.8881,
+    "iou_bedrock": 0.91234,
+    "iou_sand": 0.77137,
+    "iou_rock": 0.23989,
+    "iou_out": 0.84016
+  }
+}

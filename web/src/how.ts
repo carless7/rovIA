@@ -73,7 +73,7 @@ export function renderResults(results: Results | null, untrained: boolean): void
       h("h3", {}, t("how.deployment")),
       h("p", { class: "lead" }, t("how.deploymentText")),
       table([
-        { title: t("how.variant"), cells: deployment.map((d) => d.variant) },
+        { title: t("how.variant"), cells: deployment.map((d) => pick(d.variant)) },
         { title: t("how.size"), cells: deployment.map((d) => cell(d.megabytes, 1)), numeric: true },
         { title: t("how.testMiou"), cells: deployment.map((d) => cell(d.test_miou, 3)), numeric: true },
         { title: t("how.time"), cells: deployment.map((d) => cell(d.cpu_ms, 0)), numeric: true },

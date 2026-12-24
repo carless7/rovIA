@@ -1,0 +1,41 @@
+{
+  "name": "e5_segformer_finetuned",
+  "config": {
+    "model": "segformer_b0",
+    "size": 256,
+    "batch": 16,
+    "accumulate": 1,
+    "epochs": 12,
+    "patience": 99,
+    "loss": "ce",
+    "lr": 0.001,
+    "encoder_lr": 0.0002,
+    "weight_decay": 0.01,
+    "freeze": false,
+    "no_pretrained": false,
+    "fraction": 1.0,
+    "rock_boost": 0.0,
+    "extra_overlap": false,
+    "init": null,
+    "seed": 0
+  },
+  "parameters": 3715429,
+  "trainable": 3715429,
+  "train_photos": 13500,
+  "val_photos": 2070,
+  "epochs_run": 12,
+  "stopped_by_deadline": false,
+  "minutes": 22.6,
+  "peak_gpu_gb": 1.35,
+  "validation": {
+    "loss": 0.18277,
+    "miou": 0.80449,
+    "accuracy": 0.957,
+    "f1": 0.87828,
+    "iou_soil": 0.92288,
+    "iou_bedrock": 0.93152,
+    "iou_sand": 0.8781,
+    "iou_rock": 0.48544,
+    "iou_out": 0.90833
+  }
+}

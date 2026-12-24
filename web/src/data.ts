@@ -46,10 +46,10 @@ export interface Results {
     val_miou: number | null;
     test_miou: number | null;
     iou: Record<"soil" | "bedrock" | "sand" | "big_rock", number> | null;
-    parameters: number;
+    parameters: number | null;
     selected: boolean;
   }[];
-  deployment: { variant: string; megabytes: number; test_miou: number | null; cpu_ms: number | null }[];
+  deployment: { variant: Text; megabytes: number; test_miou: number | null; cpu_ms: number | null }[];
 }
 
 /** The arrays of one photo, all of size x size. */

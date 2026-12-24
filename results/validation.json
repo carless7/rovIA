@@ -1,0 +1,442 @@
+[
+ {
+  "name": "e3_mobilenet_dice",
+  "model": "mobilenet_v3_large",
+  "size": 256,
+  "loss": "dice",
+  "parameters": 3668197,
+  "minutes": 23.7,
+  "accuracy": 0.9554,
+  "ece": 0.0185,
+  "shown_as_out": [
+   0.0511,
+   0.0302,
+   0.0465,
+   0.0386
+  ],
+  "stops": 201,
+  "miou": 0.8085,
+  "miou_95": [
+   0.7647,
+   0.8469
+  ],
+  "miou_3": 0.9057,
+  "miou_3_95": [
+   0.8842,
+   0.9219
+  ],
+  "soil": 0.9228,
+  "soil_95": [
+   0.8932,
+   0.9446
+  ],
+  "bedrock": 0.9288,
+  "bedrock_95": [
+   0.9039,
+   0.9472
+  ],
+  "sand": 0.8654,
+  "sand_95": [
+   0.8228,
+   0.8969
+  ],
+  "big_rock": 0.5171,
+  "big_rock_95": [
+   0.3644,
+   0.6519
+  ],
+  "minus_best": {
+   "difference": 0.0,
+   "interval_95": [
+    0.0,
+    0.0
+   ],
+   "clear": false
+  }
+ },
+ {
+  "name": "e2_mobilenet_finetuned",
+  "model": "mobilenet_v3_large",
+  "size": 256,
+  "loss": "ce",
+  "parameters": 3668197,
+  "minutes": 23.0,
+  "accuracy": 0.9571,
+  "ece": 0.0075,
+  "shown_as_out": [
+   0.0357,
+   0.027,
+   0.0443,
+   0.037
+  ],
+  "stops": 201,
+  "miou": 0.8083,
+  "miou_95": [
+   0.7605,
+   0.8432
+  ],
+  "miou_3": 0.9096,
+  "miou_3_95": [
+   0.8886,
+   0.9252
+  ],
+  "soil": 0.9256,
+  "soil_95": [
+   0.8963,
+   0.947
+  ],
+  "bedrock": 0.932,
+  "bedrock_95": [
+   0.9082,
+   0.9499
+  ],
+  "sand": 0.8713,
+  "sand_95": [
+   0.8318,
+   0.9002
+  ],
+  "big_rock": 0.5043,
+  "big_rock_95": [
+   0.3288,
+   0.628
+  ],
+  "minus_best": {
+   "difference": -0.0002,
+   "interval_95": [
+    -0.0146,
+    0.0093
+   ],
+   "clear": false
+  }
+ },
+ {
+  "name": "e2_resnet18_finetuned",
+  "model": "resnet18",
+  "size": 256,
+  "loss": "ce",
+  "parameters": 12719477,
+  "minutes": 23.5,
+  "accuracy": 0.9512,
+  "ece": 0.0117,
+  "shown_as_out": [
+   0.0311,
+   0.0272,
+   0.0361,
+   0.0317
+  ],
+  "stops": 201,
+  "miou": 0.8059,
+  "miou_95": [
+   0.7551,
+   0.8431
+  ],
+  "miou_3": 0.8974,
+  "miou_3_95": [
+   0.8744,
+   0.9146
+  ],
+  "soil": 0.9091,
+  "soil_95": [
+   0.8763,
+   0.934
+  ],
+  "bedrock": 0.9243,
+  "bedrock_95": [
+   0.895,
+   0.9447
+  ],
+  "sand": 0.8589,
+  "sand_95": [
+   0.8128,
+   0.8921
+  ],
+  "big_rock": 0.5313,
+  "big_rock_95": [
+   0.3471,
+   0.6582
+  ],
+  "minus_best": {
+   "difference": -0.0026,
+   "interval_95": [
+    -0.0273,
+    0.0194
+   ],
+   "clear": false
+  }
+ },
+ {
+  "name": "e5_segformer_finetuned",
+  "model": "segformer_b0",
+  "size": 256,
+  "loss": "ce",
+  "parameters": 3715429,
+  "minutes": 22.6,
+  "accuracy": 0.957,
+  "ece": 0.018,
+  "shown_as_out": [
+   0.0284,
+   0.0219,
+   0.0332,
+   0.0325
+  ],
+  "stops": 201,
+  "miou": 0.8045,
+  "miou_95": [
+   0.759,
+   0.8416
+  ],
+  "miou_3": 0.9108,
+  "miou_3_95": [
+   0.8898,
+   0.9269
+  ],
+  "soil": 0.9229,
+  "soil_95": [
+   0.8927,
+   0.9453
+  ],
+  "bedrock": 0.9315,
+  "bedrock_95": [
+   0.905,
+   0.9504
+  ],
+  "sand": 0.8781,
+  "sand_95": [
+   0.8385,
+   0.9072
+  ],
+  "big_rock": 0.4854,
+  "big_rock_95": [
+   0.3319,
+   0.6122
+  ],
+  "minus_best": {
+   "difference": -0.004,
+   "interval_95": [
+    -0.0225,
+    0.0146
+   ],
+   "clear": false
+  }
+ },
+ {
+  "name": "e3_mobilenet_weighted",
+  "model": "mobilenet_v3_large",
+  "size": 256,
+  "loss": "weighted",
+  "parameters": 3668197,
+  "minutes": 22.2,
+  "accuracy": 0.9518,
+  "ece": 0.0068,
+  "shown_as_out": [
+   0.0346,
+   0.0331,
+   0.0479,
+   0.0392
+  ],
+  "stops": 201,
+  "miou": 0.7997,
+  "miou_95": [
+   0.7583,
+   0.8279
+  ],
+  "miou_3": 0.901,
+  "miou_3_95": [
+   0.8789,
+   0.9174
+  ],
+  "soil": 0.917,
+  "soil_95": [
+   0.8844,
+   0.94
+  ],
+  "bedrock": 0.9233,
+  "bedrock_95": [
+   0.8965,
+   0.943
+  ],
+  "sand": 0.8626,
+  "sand_95": [
+   0.8206,
+   0.8951
+  ],
+  "big_rock": 0.496,
+  "big_rock_95": [
+   0.3453,
+   0.5903
+  ],
+  "minus_best": {
+   "difference": -0.0088,
+   "interval_95": [
+    -0.0275,
+    0.0075
+   ],
+   "clear": false
+  }
+ },
+ {
+  "name": "e2_mobilenet_frozen",
+  "model": "mobilenet_v3_large",
+  "size": 256,
+  "loss": "ce",
+  "parameters": 3668197,
+  "minutes": 16.1,
+  "accuracy": 0.943,
+  "ece": 0.0084,
+  "shown_as_out": [
+   0.042,
+   0.0337,
+   0.0589,
+   0.0338
+  ],
+  "stops": 201,
+  "miou": 0.7547,
+  "miou_95": [
+   0.7044,
+   0.8028
+  ],
+  "miou_3": 0.8823,
+  "miou_3_95": [
+   0.8587,
+   0.9002
+  ],
+  "soil": 0.896,
+  "soil_95": [
+   0.8618,
+   0.9227
+  ],
+  "bedrock": 0.912,
+  "bedrock_95": [
+   0.8821,
+   0.9344
+  ],
+  "sand": 0.8389,
+  "sand_95": [
+   0.7889,
+   0.8754
+  ],
+  "big_rock": 0.372,
+  "big_rock_95": [
+   0.1897,
+   0.5475
+  ],
+  "minus_best": {
+   "difference": -0.0538,
+   "interval_95": [
+    -0.0771,
+    -0.0351
+   ],
+   "clear": true
+  }
+ },
+ {
+  "name": "e1_unet_scratch",
+  "model": "scratch",
+  "size": 256,
+  "loss": "ce",
+  "parameters": 3656525,
+  "minutes": 18.6,
+  "accuracy": 0.9412,
+  "ece": 0.0068,
+  "shown_as_out": [
+   0.0927,
+   0.0549,
+   0.1223,
+   0.1235
+  ],
+  "stops": 201,
+  "miou": 0.7077,
+  "miou_95": [
+   0.6651,
+   0.7477
+  ],
+  "miou_3": 0.8733,
+  "miou_3_95": [
+   0.8463,
+   0.8933
+  ],
+  "soil": 0.896,
+  "soil_95": [
+   0.8641,
+   0.9203
+  ],
+  "bedrock": 0.915,
+  "bedrock_95": [
+   0.8872,
+   0.9365
+  ],
+  "sand": 0.8088,
+  "sand_95": [
+   0.7487,
+   0.8513
+  ],
+  "big_rock": 0.2111,
+  "big_rock_95": [
+   0.0756,
+   0.3506
+  ],
+  "minus_best": {
+   "difference": -0.1008,
+   "interval_95": [
+    -0.1205,
+    -0.0794
+   ],
+   "clear": true
+  }
+ },
+ {
+  "name": "e2_mobilenet_random",
+  "model": "mobilenet_v3_large",
+  "size": 256,
+  "loss": "ce",
+  "parameters": 3668197,
+  "minutes": 22.3,
+  "accuracy": 0.9365,
+  "ece": 0.0158,
+  "shown_as_out": [
+   0.0702,
+   0.0459,
+   0.1014,
+   0.1256
+  ],
+  "stops": 201,
+  "miou": 0.7029,
+  "miou_95": [
+   0.6545,
+   0.7506
+  ],
+  "miou_3": 0.8573,
+  "miou_3_95": [
+   0.8257,
+   0.8814
+  ],
+  "soil": 0.8881,
+  "soil_95": [
+   0.8536,
+   0.9149
+  ],
+  "bedrock": 0.9123,
+  "bedrock_95": [
+   0.8835,
+   0.9343
+  ],
+  "sand": 0.7714,
+  "sand_95": [
+   0.6945,
+   0.825
+  ],
+  "big_rock": 0.2399,
+  "big_rock_95": [
+   0.0873,
+   0.4028
+  ],
+  "minus_best": {
+   "difference": -0.1056,
+   "interval_95": [
+    -0.13,
+    -0.082
+   ],
+   "clear": true
+  }
+ }
+]

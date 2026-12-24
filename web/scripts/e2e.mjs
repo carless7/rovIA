@@ -224,7 +224,7 @@ const tests = {
         parameters: 1234567,
         selected: i === 1,
       })),
-      deployment: [{ variant: "float32", megabytes: 1.5, test_miou: 0.25, cpu_ms: 12 }],
+      deployment: [{ variant: { en: "32 bits", ca: "32 bits" }, megabytes: 1.5, test_miou: 0.25, cpu_ms: 12 }],
     };
     page = await open({}, prepare);
     await ready(page);

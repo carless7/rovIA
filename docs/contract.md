@@ -85,13 +85,14 @@ this contract holds. All paths are relative to `web/public/`.
     }
   ],
   "deployment": [
-    { "variant": "float32", "megabytes": 0.0, "test_miou": 0.0, "cpu_ms": 0.0 }
+    { "variant": { "en": "", "ca": "" }, "megabytes": 0.0, "test_miou": 0.0, "cpu_ms": 0.0 }
   ]
 }
 ```
 
 `iou` and `test_miou` are measured on the photos labelled by at least one expert (`msl_min1`), and `val_miou` on
-validation. For a model that was never scored on the test, `test_miou` is null and `iou` is on validation.
+validation. For a model that was never scored on the test, `test_miou` is null and `iou` is on validation. `parameters` is null
+for the baselines that are not networks.
 
 `final: false` means the numbers are placeholders and the app must not show them as results.
 

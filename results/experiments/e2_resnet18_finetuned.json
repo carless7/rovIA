@@ -1,0 +1,41 @@
+{
+  "name": "e2_resnet18_finetuned",
+  "config": {
+    "model": "resnet18",
+    "size": 256,
+    "batch": 16,
+    "accumulate": 1,
+    "epochs": 12,
+    "patience": 99,
+    "loss": "ce",
+    "lr": 0.001,
+    "encoder_lr": 0.0002,
+    "weight_decay": 0.01,
+    "freeze": false,
+    "no_pretrained": false,
+    "fraction": 1.0,
+    "rock_boost": 0.0,
+    "extra_overlap": false,
+    "init": null,
+    "seed": 0
+  },
+  "parameters": 12719477,
+  "trainable": 12719477,
+  "train_photos": 13500,
+  "val_photos": 2070,
+  "epochs_run": 12,
+  "stopped_by_deadline": false,
+  "minutes": 23.5,
+  "peak_gpu_gb": 1.08,
+  "validation": {
+    "loss": 0.18346,
+    "miou": 0.80592,
+    "accuracy": 0.95121,
+    "f1": 0.88278,
+    "iou_soil": 0.90912,
+    "iou_bedrock": 0.92431,
+    "iou_sand": 0.85889,
+    "iou_rock": 0.53137,
+    "iou_out": 0.90518
+  }
+}
