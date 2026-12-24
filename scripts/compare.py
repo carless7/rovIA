@@ -1,9 +1,10 @@
-"""Score every trained model on validation with 95 % intervals, and compare each one with the best.
+"""Score every trained model on validation with 95 % intervals, and compare each one with the chosen model.
 
 Usage: python scripts/compare.py            # all runs with a checkpoint
        python scripts/compare.py e1 e2      # only runs whose name starts like this
 
-Writes results/validation.json. Runs already scored are not repeated.
+Writes results/validation.json. Runs already scored are not repeated. The chosen model comes from
+results/selection.json; without that file each run is compared with the best one.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from rovia.evaluate import evaluate, load
 from rovia.uncertainty import difference, summary
 
 FULL = Path("logs/validation")
-OUT = Path("results/validation.json")
+OUT, SELECTION = Path("results/validation.json"), Path("results/selection.json")
 
 
 def main() -> None:
@@ -40,7 +41,8 @@ def main() -> None:
 
     done.sort(key=lambda item: -item[2]["miou"])
     names = [p["name"] for p in done[0][2]["per_photo"]]
-    best = matrices(done[0][2])
+    reference = json.loads(SELECTION.read_text(encoding="utf-8"))["selected"] if SELECTION.exists() else done[0][0]
+    chosen = matrices(next(result for name, _, result in done if name == reference))
     rows = []
     for name, report, result in done:
         rows.append(
@@ -55,14 +57,14 @@ def main() -> None:
                 "ece": round(result["reliability"]["ece"], 4),
                 "shown_as_out": result["shown_as_out"],
                 **summary(matrices(result), names),
-                "minus_best": difference(matrices(result), best, names),
+                "minus_selected": difference(matrices(result), chosen, names),
             }
         )
     OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"{'run':32s} mIoU  95 % interval    3-class  rock   vs best")
+    print(f"{'run':32s} mIoU  95 % interval    3-class  rock   vs {reference}")
     for r in rows:
-        d = r["minus_best"]
-        mark = "worse" if d["clear"] else "no clear difference"
+        d = r["minus_selected"]
+        mark = "no clear difference" if not d["clear"] else "better" if d["difference"] > 0 else "worse"
         low, high = r["miou_95"]
         print(
             f"{r['name']:32s} {r['miou']:.3f} [{low:.3f}, {high:.3f}]  {r['miou_3']:.3f}   {r['big_rock']:.3f}  {mark}"

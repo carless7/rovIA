@@ -1,0 +1,22 @@
+{
+ "selected": "e3_mobilenet_dice",
+ "reason": "Written before opening the expert sets, with validation only. Fine-tuned MobileNetV3, 256 px, cross-entropy plus Dice: no other recipe scores clearly higher on validation (0.808, 95 % interval 0.765-0.847), and it is the smallest of the pretrained networks, which matters because it runs in the visitor's browser. Tuning (0.804) and 512 px (0.802, three times slower) did not help. Seed 2 of the same recipe scored 0.814, but the three seeds go from 0.803 to 0.814, so that is luck and the first seed, fixed beforehand, is kept.",
+ "others": [
+  "e1_unet_scratch",
+  "e2_mobilenet_random",
+  "e2_mobilenet_frozen",
+  "e2_mobilenet_finetuned",
+  "e2_resnet18_finetuned",
+  "e3_mobilenet_weighted",
+  "e3_mobilenet_dice_seed1",
+  "e3_mobilenet_dice_seed2",
+  "e4_mobilenet_512",
+  "e5_segformer_finetuned",
+  "e6_mobilenet_tuned",
+  "e9_mobilenet_overlap"
+ ],
+ "leak": {
+  "clean": "e3_mobilenet_dice",
+  "leaky": "e9_mobilenet_overlap"
+ }
+}

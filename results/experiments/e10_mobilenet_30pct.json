@@ -1,0 +1,41 @@
+{
+  "name": "e10_mobilenet_30pct",
+  "config": {
+    "model": "mobilenet_v3_large",
+    "size": 256,
+    "batch": 16,
+    "accumulate": 1,
+    "epochs": 12,
+    "patience": 99,
+    "loss": "dice",
+    "lr": 0.001,
+    "encoder_lr": 0.0002,
+    "weight_decay": 0.01,
+    "freeze": false,
+    "no_pretrained": false,
+    "fraction": 0.3,
+    "rock_boost": 0.0,
+    "extra_overlap": false,
+    "init": null,
+    "seed": 0
+  },
+  "parameters": 3668197,
+  "trainable": 3668197,
+  "train_photos": 4050,
+  "val_photos": 2070,
+  "epochs_run": 12,
+  "stopped_by_deadline": false,
+  "minutes": 8.1,
+  "peak_gpu_gb": 1.04,
+  "validation": {
+    "loss": 0.57442,
+    "miou": 0.76781,
+    "accuracy": 0.95278,
+    "f1": 0.84532,
+    "iou_soil": 0.91928,
+    "iou_bedrock": 0.92657,
+    "iou_sand": 0.85693,
+    "iou_rock": 0.36846,
+    "iou_out": 0.83897
+  }
+}

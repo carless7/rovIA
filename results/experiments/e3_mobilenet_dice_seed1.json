@@ -1,0 +1,41 @@
+{
+  "name": "e3_mobilenet_dice_seed1",
+  "config": {
+    "model": "mobilenet_v3_large",
+    "size": 256,
+    "batch": 16,
+    "accumulate": 1,
+    "epochs": 12,
+    "patience": 99,
+    "loss": "dice",
+    "lr": 0.001,
+    "encoder_lr": 0.0002,
+    "weight_decay": 0.01,
+    "freeze": false,
+    "no_pretrained": false,
+    "fraction": 1.0,
+    "rock_boost": 0.0,
+    "extra_overlap": false,
+    "init": null,
+    "seed": 1
+  },
+  "parameters": 3668197,
+  "trainable": 3668197,
+  "train_photos": 13500,
+  "val_photos": 2070,
+  "epochs_run": 12,
+  "stopped_by_deadline": false,
+  "minutes": 24.2,
+  "peak_gpu_gb": 1.04,
+  "validation": {
+    "loss": 0.51815,
+    "miou": 0.80278,
+    "accuracy": 0.95514,
+    "f1": 0.87849,
+    "iou_soil": 0.92379,
+    "iou_bedrock": 0.92845,
+    "iou_sand": 0.85914,
+    "iou_rock": 0.49973,
+    "iou_out": 0.87392
+  }
+}
