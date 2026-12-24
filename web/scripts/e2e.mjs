@@ -19,7 +19,7 @@ const read = (path) => JSON.parse(readFileSync(join(data, path), "utf8"));
 const { items, size } = read("gallery/gallery.json");
 const strings = JSON.parse(readFileSync(join(root, "src/strings.json"), "utf8"));
 
-const server = await preview({ root, preview: { port: 4199 }, logLevel: "warn" });
+const server = await preview({ root, preview: { port: Number(process.env.PORT ?? 4199) }, logLevel: "warn" });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   channel: process.env.BROWSER ?? (process.platform === "win32" ? "msedge" : "chrome"),
@@ -120,6 +120,7 @@ const tests = {
     await page.waitForFunction((text) => document.querySelector("#readout").innerText !== text, first);
     assert.equal(await page.locator("#hint").isHidden(), true);
 
+    await page.click("summary");
     const values = [];
     for (const [id, value] of [["sand", "1"], ["margin", "1"], ["doubt", "20"]]) {
       await page.locator(`#${id}`).fill(value);

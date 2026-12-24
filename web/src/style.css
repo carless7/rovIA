@@ -2,6 +2,7 @@
 :root {
   --paper: #e3e6e9;
   --ink: #15181c;
+  --on-ink: #fff;
   --soft: #474e56;
   --line: #a9b0b7;
   --night: #0c0e11;
@@ -15,6 +16,18 @@
 ::before,
 ::after {
   box-sizing: border-box;
+}
+
+/* The first screen is dark, like a room with a window to Mars. */
+header,
+#explore {
+  --ink: #f4f6f7;
+  --on-ink: #0c0e11;
+  --soft: #b4bcc4;
+  --line: #4d555d;
+  color: var(--ink);
+  color-scheme: dark;
+  accent-color: var(--ink);
 }
 
 html {
@@ -117,7 +130,7 @@ button {
   border: 1.5px solid var(--ink);
   border-radius: 0;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font: inherit;
   cursor: pointer;
 }
@@ -154,7 +167,7 @@ button.link {
 
 .switch button[aria-pressed="true"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 /* ------------------------------------------------------------ Header */
@@ -165,6 +178,7 @@ header {
   align-items: center;
   gap: 0.25rem var(--gap);
   padding: 0.75rem var(--gap);
+  background: var(--night);
 }
 
 .name {
@@ -194,6 +208,10 @@ main > section {
   padding: 0.25rem var(--gap) clamp(3rem, 7vw, 6rem);
 }
 
+#explore ~ section {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
 /* ------------------------------------------------------------ Photos with canvases on top */
 
 .layers {
@@ -218,9 +236,26 @@ main > section {
 
 /* ------------------------------------------------------------ Explore */
 
-#explore {
-  display: grid;
-  gap: 1.25rem var(--gap);
+main > #explore {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 0;
+  background: var(--night);
+}
+
+/* The photo itself, out of focus, behind everything. */
+#explore::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5rem;
+  background: var(--backdrop) center / cover;
+  filter: blur(36px) brightness(0.34);
+}
+
+.panel {
+  padding: 1.25rem var(--gap) 2rem;
 }
 
 .intro {
@@ -280,18 +315,41 @@ main > section {
 /* Only useful while the photo has the keyboard. */
 #keys {
   position: absolute;
+  inset: auto 0.75rem 0.75rem;
+  width: fit-content;
+  padding: 0.3rem 0.65rem;
+  background: rgb(12 14 17 / 0.85);
+  color: #fff;
+  pointer-events: none;
   clip-path: inset(50%);
 }
 
+#stage:focus-visible {
+  outline-offset: -3px;
+}
+
 #stage:focus-visible + #keys {
-  position: static;
   clip-path: none;
 }
 
+.scan {
+  position: absolute;
+  inset: auto 0;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 1.5rem 0.4rem rgb(255 255 255 / 0.45);
+}
+
 .view {
+  position: relative;
+  width: min(100%, 100svh);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.photos {
   display: grid;
   gap: 0.6rem;
-  align-content: start;
   min-width: 0;
 }
 
@@ -406,7 +464,7 @@ main > section {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.75;
+  opacity: 0.6;
 }
 
 #strip button:hover img,
@@ -421,12 +479,13 @@ main > section {
 
 .panel {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.35rem;
   align-content: start;
+  min-width: 0;
 }
 
 .panel h2,
-legend {
+summary {
   padding: 0;
   font-size: 1rem;
   font-weight: 700;
@@ -448,7 +507,7 @@ legend {
 
 #topview {
   width: 100%;
-  height: 15rem;
+  height: 13.5rem;
 }
 
 #readout {
@@ -502,8 +561,13 @@ fieldset {
   border: 0;
 }
 
-legend {
-  margin-bottom: 0.35rem;
+summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+summary + fieldset {
+  margin-top: 0.6rem;
 }
 
 fieldset input {
@@ -533,7 +597,7 @@ input[type="range"] {
   justify-content: space-between;
   gap: 0.75rem var(--gap);
   padding-top: 1.1rem;
-  border-top: 1.5px solid var(--ink);
+  border-top: 1.5px solid var(--line);
 }
 
 .live > div {
@@ -541,11 +605,9 @@ input[type="range"] {
 }
 
 #live-text {
-  min-height: 3em;
 }
 
-.no-photos .view > :not(#stage),
-.no-photos .panel,
+.no-photos .panel > :not(.intro),
 .no-photos #hint,
 .no-photos #doubts,
 .no-photos #fails,
@@ -781,21 +843,79 @@ th em {
 
 /* ------------------------------------------------------------ Wide and short screens */
 
-@media (min-width: 60rem) {
+@media (min-width: 64rem) {
+  :root {
+    --side: min(62.5vw, max(30rem, 100svh));
+  }
+
+  /* The photo takes the whole height, from the corner, and stays while the rest scrolls. */
   #explore {
-    --side: min(54vw, max(24rem, 100vh - 16.5rem));
+    display: grid;
     grid-template-columns: var(--side) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    min-height: 100svh;
   }
 
   .view {
-    grid-column: 1;
-    grid-row: 1 / 3;
+    width: auto;
+    margin: 0;
+    position: sticky;
+    top: min(0px, 100svh - var(--side));
+    align-self: start;
   }
 
-  .intro,
+  header {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    left: var(--side);
+    background: none;
+  }
+
   .panel {
-    grid-column: 2;
+    padding-top: 4.25rem;
+  }
+
+  #explore h1 {
+    font-size: 2.1rem;
+  }
+
+  #strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(12, 1fr);
+    overflow: visible;
+  }
+}
+
+/* A narrow column beside the photo: the menu goes in two lines. */
+@media (min-width: 64rem) and (max-width: 110rem) {
+  header {
+    justify-content: space-between;
+  }
+
+  header nav {
+    order: 3;
+    width: 100%;
+    gap: 0 1.25rem;
+  }
+
+  .panel {
+    padding-top: 6.5rem;
+  }
+
+  #strip {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 82rem) {
+  :root {
+    --side: min(57vw, max(30rem, 100svh));
+  }
+
+  header nav {
+    gap: 0 0.7rem;
+    font-size: 0.875rem;
   }
 }
 

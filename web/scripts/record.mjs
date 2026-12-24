@@ -29,17 +29,17 @@ const browser = await chromium.launch({
   channel: process.env.BROWSER ?? (process.platform === "win32" ? "msedge" : "chrome"),
   args: ["--disable-gpu"],
 });
-const page = await browser.newPage({ viewport: { width: 1200, height: 860 } });
+const page = await browser.newPage({ viewport: { width: 1200, height: 750 } });
 await page.goto(server.resolvedUrls.local[0]);
 await page.click(`[data-lang="${language}"]`);
 const ready = () => page.locator("#readout .length").waitFor();
 await ready();
 await page.click(`[data-id="${stops[0].id}"]`);
-await page.waitForTimeout(3000);
+await page.waitForTimeout(4200);
 await page.setViewportSize({ width: 1200, height: 630 });
 await page.waitForTimeout(500);
 await page.screenshot({ path: join(out, "social.jpg"), quality: 85, type: "jpeg" });
-await page.setViewportSize({ width: 1200, height: 860 });
+await page.setViewportSize({ width: 1200, height: 750 });
 await page.waitForTimeout(500);
 
 // The page has no mouse pointer in a recording, so one is drawn on top. The rules of the page do not allow
@@ -72,7 +72,7 @@ const go = async (x, y) => {
   await page.mouse.down();
   await page.waitForTimeout(80);
   await page.mouse.up();
-  await page.waitForTimeout(2300);
+  await page.waitForTimeout(6200); // the route, the drive and the look back
 };
 
 await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.9);
@@ -84,7 +84,7 @@ for (const [i, { id, goals }] of stops.entries()) {
     await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2, { steps: 18 });
     await page.mouse.down();
     await page.mouse.up();
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(2000);
   }
   for (const [x, y] of goals) await go(x, y);
 }

@@ -104,7 +104,7 @@ def main() -> None:
         folder.mkdir(parents=True)
         with Image.open(original(source, item["name"])) as photo:
             shown = brighten(photo)
-        shown.resize((768, 768), Image.Resampling.LANCZOS).save(folder / "image.jpg", quality=80, optimize=True)
+        shown.resize((1024, 1024), Image.Resampling.LANCZOS).save(folder / "image.jpg", quality=78, optimize=True)
         shown.resize((160, 160), Image.Resampling.LANCZOS).save(folder / "thumb.jpg", quality=78, optimize=True)
         for name, values in (
             ("input", full[0][0][0].numpy()),

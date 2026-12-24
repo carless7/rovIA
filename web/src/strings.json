@@ -70,7 +70,10 @@
   },
   "route.topView": { "en": "The same route seen from above", "ca": "La mateixa ruta vista des de dalt" },
   "route.here": { "en": "You are already there.", "ca": "Ja hi ets." },
-  "route.rover": { "en": "rover", "ca": "rover" },
+  "route.time": {
+    "en": "On Mars it would take about {minutes} min, at this rover's top speed.",
+    "ca": "A Mart hi trigaria uns {minutes} min, a la velocitat màxima d'aquest rover."
+  },
   "route.blockedRock": {
     "en": "That is a rock, or too close to one. Choose open ground.",
     "ca": "Això és una roca, o n'és massa a prop. Tria terreny lliure."

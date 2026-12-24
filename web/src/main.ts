@@ -28,6 +28,7 @@ import {
   SAND,
   straightLine,
 } from "./planner.ts";
+import { topSpeed } from "./rover.ts";
 import { Stage } from "./stage.ts";
 import { drawTopView } from "./topview.ts";
 
@@ -88,7 +89,7 @@ function recompute(options: { reveal?: boolean; animate?: boolean } = {}): void 
   goal ??= suggestGoal(cost, data.mask, camera);
   route = plan(cost, camera, goal);
   stage.setTerrain(terrainImage(data.mask, camera.size, cost), options.reveal);
-  drawRoute(options.animate, options.reveal ? 700 : 0);
+  drawRoute(options.animate, options.reveal ? 1100 : 0);
 }
 
 function drawRoute(animate = false, delay = 0): void {
@@ -97,8 +98,7 @@ function drawRoute(animate = false, delay = 0): void {
   const { cells } = route;
   const end = cells.at(-1) ?? goal;
   $("#hint").classList.toggle("low", end[0] < GRID * 0.25 && end[1] < GRID * 0.7);
-  stage.setPlan({ camera, start: defaultStart(cost), goal: end, cells }, animate, delay);
-  drawTopView($("#topview"), data.mask, camera, cells);
+  stage.setPlan({ camera, mask: data.mask, rover: current.item.rover, start: defaultStart(cost), goal: end, cells }, animate, delay);
   renderReadout();
   if (stepsVisible) renderSteps();
 }
@@ -128,6 +128,7 @@ function renderReadout(): void {
   const metres = metresByClass(route.cells, data.mask, camera);
   const direct = metresByClass(straightLine(route.cells[0], route.cells.at(-1)!), data.mask, camera);
   const danger = direct[SAND] + direct[BIG_ROCK];
+  const minutes = Math.round(route.lengthM / topSpeed(current.item.rover) / 60);
   const bar = h("div", { class: "crossing" });
   const list = h("ul", { class: "crossed" });
   metres.forEach((value, i) => {
@@ -140,6 +141,7 @@ function renderReadout(): void {
   });
   box.replaceChildren(
     h("p", { class: "length" }, t("route.length", { metres: number(route.lengthM, 1) })),
+    h("p", { class: "small" }, t("route.time", { minutes: number(Math.max(1, minutes)) })),
     h("p", { class: "small" }, t("route.crosses")),
     bar,
     list,
@@ -150,6 +152,13 @@ function renderReadout(): void {
     ),
   );
 }
+
+// The view from above follows the rover.
+stage.onDrive = (metres) => {
+  if (!current || !route) return;
+  const share = metres === null ? null : metres / Math.max(route.lengthM, 0.1);
+  drawTopView($("#topview"), current.data.mask, current.camera, route.cells, share === null ? null : Math.min(1, share));
+};
 
 stage.onChoose = (cell) => {
   if (!current) return;
@@ -255,6 +264,8 @@ async function select(item: Item): Promise<void> {
     goal = null;
     if (liveStep === "failed") liveStep = null;
     stage.setPhoto(galleryUrl(item.image), titleOf(item));
+    // The same photo, out of focus, fills the rest of the screen.
+    $("#explore").style.setProperty("--backdrop", `url("${galleryUrl(item.thumb ?? item.image)}")`);
     recompute({ reveal: true, animate: true });
     renderPhoto();
   } catch (error) {
@@ -362,7 +373,6 @@ function render(): void {
     button.setAttribute("aria-pressed", String(button.dataset.lang === language()));
   }
   if (matchMedia("(pointer: coarse)").matches) $("#hint").textContent = t("explore.hintTouch");
-  stage.roverText = t("route.rover");
   for (const node of document.querySelectorAll<HTMLElement>(".untrained")) node.hidden = !untrained();
   renderControls();
   renderStrip();
@@ -411,7 +421,7 @@ async function start(): Promise<void> {
   }
   await select(gallery.items.find((item) => item.kind === "success") ?? gallery.items[0]);
   await document.fonts.ready;
-  drawTopView($("#topview"), current!.data.mask, current!.camera, route?.cells ?? []);
+  stage.draw();
 }
 
 void start();

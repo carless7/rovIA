@@ -1,6 +1,7 @@
 /** The same terrain seen from above, assuming flat ground. It shows how perspective squeezes far away metres. */
 
 import { fit, type Point, ribbon, smooth } from "./draw.ts";
+import { along } from "./drive.ts";
 import { CLASS_PIXELS } from "./paint.ts";
 import { type Camera, type Cell, focal, GRID, ground } from "./planner.ts";
 
@@ -17,6 +18,8 @@ export function drawTopView(
   mask: Uint8Array,
   camera: Camera,
   cells: Cell[],
+  /** Share of the route that the rover has driven. */
+  driven: number | null = null,
 ): void {
   const { ctx, width, height } = fit(canvas);
   if (!width) return;
@@ -91,4 +94,28 @@ export function drawTopView(
     ctx.fill();
     ctx.stroke();
   }
+  if (driven === null) return;
+  // The smoothed line has as many points as cells, and here every metre has the same length.
+  const path = { points: line, lengths: [0], total: 0 };
+  for (let i = 1; i < line.length; i++) {
+    path.total += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+    path.lengths.push(path.total);
+  }
+  const [x, y] = along(path, driven * path.total);
+  const [ahead, behind] = [along(path, driven * path.total + 4), along(path, driven * path.total - 4)];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(ahead[0] - behind[0], behind[1] - ahead[1]));
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "#0c0e11";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -11);
+  ctx.lineTo(7, 7);
+  ctx.lineTo(0, 3);
+  ctx.lineTo(-7, 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
