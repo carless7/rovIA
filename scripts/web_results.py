@@ -12,13 +12,13 @@ RESULTS, OUT = Path("results"), Path("web/public/results.json")
 KEYS = ("soil", "bedrock", "sand", "big_rock")
 NAMES = {
     "scratch": ("U-Net of our own", "U-Net pròpia"),
-    "mobilenet_v3_large": ("U-Net with MobileNetV3", "U-Net amb MobileNetV3"),
-    "resnet18": ("U-Net with ResNet-18", "U-Net amb ResNet-18"),
+    "mobilenet_v3_large": ("MobileNetV3", "MobileNetV3"),
+    "resnet18": ("ResNet-18", "ResNet-18"),
     "segformer_b0": ("SegFormer-B0", "SegFormer-B0"),
 }
 VARIANTS = {
     "rovia.onnx": ("32 bits", "32 bits"),
-    "rovia-weights8.onnx": ("weights in 8 bits (used here)", "pesos en 8 bits (el que fem servir)"),
+    "rovia-weights8.onnx": ("weights in 8 bits*", "pesos en 8 bits*"),
     "rovia-int8.onnx": ("everything in 8 bits", "tot en 8 bits"),
 }
 
@@ -38,17 +38,17 @@ def text(pair: tuple[str, str]) -> dict:
 
 def name_of(config: dict) -> dict:
     english, catalan = NAMES[config["model"]]
-    details = [(f"{config['size']} px", f"{config['size']} px")]
+    details = [] if config["size"] == 256 else [(f"{config['size']} px", f"{config['size']} px")]
     if config["model"] != "scratch" and config["no_pretrained"]:
         details.append(("from scratch", "des de zero"))
     if config["freeze"]:
-        details.append(("frozen encoder", "encoder congelat"))
+        details.append(("frozen", "congelat"))
     if config["loss"] != "ce":
         details.append(
             (f"{config['loss']} loss", {"dice": "pèrdua Dice", "weighted": "pèrdua ponderada"}[config["loss"]])
         )
     if config["rock_boost"]:
-        details.append(("tuned settings", "paràmetres ajustats"))
+        details.append(("tuned", "ajustat"))
     if config["seed"]:
         details.append((f"seed {config['seed']}", f"llavor {config['seed']}"))
     return text(tuple(", ".join([base, *(d[k] for d in details)]) for k, base in enumerate((english, catalan))))

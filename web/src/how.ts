@@ -1,4 +1,4 @@
-/** The tables of "How it works". Every number comes from results.json. */
+/** "How good is it?": the models beside, and what the numbers mean. Every number comes from results.json. */
 
 import type { Results } from "./data.ts";
 import { $, h } from "./dom.ts";
@@ -39,12 +39,10 @@ function overlap(value: number | undefined, name: string): Node | string {
 }
 
 export function renderResults(results: Results | null, untrained: boolean): void {
-  const box = $("#results");
+  const [box, wide] = [$("#results-text"), $("#models")];
+  wide.replaceChildren();
   if (untrained || !results) {
-    box.replaceChildren(
-      h("h3", {}, t("how.models")),
-      h("p", { class: "empty" }, t(untrained ? "how.notTrained" : "how.noResults")),
-    );
+    box.replaceChildren(h("p", { class: "empty" }, t(untrained ? "how.notTrained" : "how.noResults")));
     return;
   }
   const { models, deployment, routes, without_rock: rockless } = results;
@@ -53,9 +51,8 @@ export function renderResults(results: Results | null, untrained: boolean): void
     const names = models.map((model) =>
       model.selected ? h("span", {}, pick(model.name), h("em", {}, t("how.selected"))) : pick(model.name),
     );
-    nodes.push(
+    wide.append(
       h("h3", {}, t("how.models")),
-      h("p", { class: "lead" }, `${t("how.modelsText")} ${t("how.testImages", { n: number(results.test_images) })}`),
       table([
         { title: t("how.model"), cells: names },
         { title: t("how.valMiou"), cells: models.map((m) => cell(m.val_miou, 3)), numeric: true },
@@ -64,11 +61,14 @@ export function renderResults(results: Results | null, untrained: boolean): void
           title: `IoU ${t(`class.${i}` as Key)}`,
           cells: models.map((m) => overlap(m.iou?.[name], name)),
         })),
-        { title: t("how.parameters"), cells: models.map((m) => cell(m.parameters, 0)), numeric: true },
+        { title: t("how.parameters"), cells: models.map((m) => cell(m.parameters && m.parameters / 1e6, 1)), numeric: true },
       ]),
+    );
+    nodes.push(
+      h("p", {}, `${t("how.modelsText")} ${t("how.testImages", { n: number(results.test_images) })}`),
       h(
         "p",
-        { class: "lead" },
+        {},
         t("how.rockText", {
           share: number(rockless.rock_share * 100, 1),
           val: number(rockless.val, 2),
@@ -78,7 +78,7 @@ export function renderResults(results: Results | null, untrained: boolean): void
       h("h3", {}, t("how.routes")),
       h(
         "p",
-        { class: "lead" },
+        {},
         t("how.routesText", {
           trips: number(routes.trips),
           avoidable: number(routes.avoidable),
@@ -92,7 +92,7 @@ export function renderResults(results: Results | null, untrained: boolean): void
   if (deployment.length) {
     nodes.push(
       h("h3", {}, t("how.deployment")),
-      h("p", { class: "lead" }, t("how.deploymentText")),
+      h("p", {}, `${t("how.deploymentText")} ${t("how.used")}`),
       table([
         { title: t("how.variant"), cells: deployment.map((d) => pick(d.variant)) },
         { title: t("how.size"), cells: deployment.map((d) => cell(d.megabytes, 1)), numeric: true },

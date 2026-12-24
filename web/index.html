@@ -30,6 +30,7 @@
         <a href="#doubts" data-i18n="nav.doubts"></a>
         <a href="#fails" data-i18n="nav.fails"></a>
         <a href="#how" data-i18n="nav.how"></a>
+        <a href="#results" data-i18n="nav.results"></a>
       </nav>
       <div class="switch" role="group" data-i18n-label="nav.language">
         <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
@@ -37,54 +38,46 @@
       </div>
     </header>
 
-    <main>
-      <section id="explore">
-        <div class="view">
-          <div
-            id="stage"
-            class="layers"
-            tabindex="0"
-            role="application"
-            data-i18n-label="explore.photo"
-            aria-describedby="keys"
-          >
-            <img alt="" fetchpriority="high" />
-            <canvas class="terrain"></canvas>
-            <i class="scan" hidden></i>
-            <canvas class="lines"></canvas>
-            <span id="hint" data-i18n="explore.hint"></span>
-            <span class="probe" aria-live="polite" hidden></span>
-            <span id="stage-message" aria-hidden="true" hidden></span>
-          </div>
-          <p id="keys" class="small" data-i18n="explore.keys"></p>
+    <main data-view="explore">
+      <!-- The large photo stays on screen. Every section is another way to look at it. -->
+      <div class="view">
+        <div
+          id="stage"
+          class="layers"
+          tabindex="0"
+          role="application"
+          data-i18n-label="explore.photo"
+          aria-describedby="keys"
+        >
+          <img alt="" fetchpriority="high" />
+          <canvas class="terrain"></canvas>
+          <i class="scan" hidden></i>
+          <canvas class="lines"></canvas>
+          <span id="hint" data-i18n="explore.hint"></span>
+          <span class="probe" aria-live="polite" hidden></span>
         </div>
+        <p id="keys" class="small" data-i18n="explore.keys"></p>
+        <div id="lens" class="layers"></div>
+        <div id="models"></div>
+        <span id="stage-message" aria-hidden="true" hidden></span>
+        <div class="legend">
+          <span class="key"><i class="soil"></i><span data-i18n="class.0"></span></span>
+          <span class="key"><i class="bedrock"></i><span data-i18n="class.1"></span></span>
+          <span class="key"><i class="sand"></i><span data-i18n="class.2"></span></span>
+          <span class="key"><i class="big_rock"></i><span data-i18n="class.3"></span></span>
+          <span class="key"><i class="margin"></i><span data-i18n="class.margin"></span></span>
+          <label class="opacity">
+            <span data-i18n="explore.opacity"></span>
+            <input id="opacity" type="range" min="0" max="100" value="60" />
+          </label>
+        </div>
+      </div>
 
-        <div class="panel">
-          <div class="intro">
-            <h1 data-i18n="explore.title"></h1>
-            <p class="lead" data-i18n="explore.lead"></p>
-            <p class="untrained" data-i18n="untrained" hidden></p>
-          </div>
-
-          <div class="photos">
-            <div id="strip" role="group" data-i18n-label="explore.gallery"></div>
-            <p class="caption">
-              <b id="photo-title"></b>
-              <span id="photo-from"></span>
-            </p>
-            <div class="legend">
-              <span class="key"><i class="soil"></i><span data-i18n="class.0"></span></span>
-              <span class="key"><i class="bedrock"></i><span data-i18n="class.1"></span></span>
-              <span class="key"><i class="sand"></i><span data-i18n="class.2"></span></span>
-              <span class="key"><i class="big_rock"></i><span data-i18n="class.3"></span></span>
-              <span class="key"><i class="margin"></i><span data-i18n="class.margin"></span></span>
-              <label class="opacity">
-                <span data-i18n="explore.opacity"></span>
-                <input id="opacity" type="range" min="0" max="100" value="60" />
-              </label>
-            </div>
-          </div>
-
+      <div class="panel">
+        <section id="view-explore">
+          <h1 data-i18n="explore.title"></h1>
+          <p class="lead" data-i18n="explore.lead"></p>
+          <p class="untrained" data-i18n="untrained" hidden></p>
           <div class="route">
             <div>
               <h2 data-i18n="route.heading"></h2>
@@ -96,7 +89,6 @@
             </figure>
           </div>
           <p class="small" data-i18n="route.disclaimer"></p>
-
           <details>
             <summary data-i18n="control.heading"></summary>
             <fieldset data-i18n-label="control.heading">
@@ -112,7 +104,6 @@
               <button id="reset" class="link" type="button" data-i18n="control.reset"></button>
             </fieldset>
           </details>
-
           <div class="live">
             <div>
               <h2 data-i18n="live.heading"></h2>
@@ -120,73 +111,89 @@
             </div>
             <button id="live-button" type="button" hidden></button>
           </div>
+        </section>
+
+        <section id="view-doubts" hidden>
+          <h2 data-i18n="doubts.title"></h2>
+          <p class="lead" data-i18n="doubts.lead"></p>
+          <p class="untrained" data-i18n="untrained" hidden></p>
+          <div id="doubts-tools"></div>
+        </section>
+
+        <section id="view-fails" hidden>
+          <h2 data-i18n="fails.title"></h2>
+          <p class="lead" data-i18n="fails.lead"></p>
+          <p class="untrained" data-i18n="untrained" hidden></p>
+          <article id="fails-case"></article>
+        </section>
+
+        <section id="view-how" hidden>
+          <h2 data-i18n="how.title"></h2>
+          <ol id="steps">
+            <li>
+              <button type="button" data-step="1">
+                <span class="layers"><img alt="" /></span>
+                <span><b data-i18n="how.step1"></b><span data-i18n="how.step1Text"></span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step="2">
+                <span class="layers"><canvas id="step-terrain"></canvas></span>
+                <span><b data-i18n="how.step2"></b><span data-i18n="how.step2Text"></span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step="3">
+                <span class="layers"><canvas id="step-cost"></canvas></span>
+                <span><b data-i18n="how.step3"></b><span data-i18n="how.step3Text"></span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-step="4">
+                <span class="layers"><img alt="" /><canvas id="step-route"></canvas></span>
+                <span><b data-i18n="how.step4"></b><span data-i18n="how.step4Text"></span></span>
+              </button>
+            </li>
+          </ol>
+          <div class="more">
+            <details name="more">
+              <summary data-i18n="how.data"></summary>
+              <p data-i18n="how.dataText"></p>
+            </details>
+            <details name="more">
+              <summary data-i18n="how.limits"></summary>
+              <ul>
+                <li data-i18n="how.limit1"></li>
+                <li data-i18n="how.limit2"></li>
+                <li data-i18n="how.limit3"></li>
+                <li data-i18n="how.limit4"></li>
+              </ul>
+            </details>
+            <details name="more">
+              <summary data-i18n="how.credits"></summary>
+              <ul>
+                <li><a href="https://zenodo.org/records/15995036" data-i18n="how.creditData"></a></li>
+                <li data-i18n="how.creditImages"></li>
+                <li><a href="%REPOSITORY%" data-i18n="how.creditCode"></a></li>
+                <li data-i18n="how.creditCourse"></li>
+              </ul>
+            </details>
+          </div>
+        </section>
+
+        <section id="view-results" hidden>
+          <h2 data-i18n="results.title"></h2>
+          <div id="results-text"></div>
+        </section>
+
+        <div class="photos">
+          <div id="strip" role="group" data-i18n-label="explore.gallery"></div>
+          <p class="caption">
+            <b id="photo-title"></b>
+            <span id="photo-from"></span>
+          </p>
         </div>
-      </section>
-
-      <section id="doubts">
-        <h2 data-i18n="doubts.title"></h2>
-        <p class="lead" data-i18n="doubts.lead"></p>
-        <p class="untrained" data-i18n="untrained" hidden></p>
-        <div id="doubts-figures"></div>
-      </section>
-
-      <section id="fails">
-        <h2 data-i18n="fails.title"></h2>
-        <p class="lead" data-i18n="fails.lead"></p>
-        <p class="untrained" data-i18n="untrained" hidden></p>
-        <div id="fails-list"></div>
-      </section>
-
-      <section id="how">
-        <h2 data-i18n="how.title"></h2>
-        <ol id="steps">
-          <li>
-            <div class="layers"><img alt="" /></div>
-            <h3 data-i18n="how.step1"></h3>
-            <p data-i18n="how.step1Text"></p>
-          </li>
-          <li>
-            <div class="layers"><canvas id="step-terrain"></canvas></div>
-            <h3 data-i18n="how.step2"></h3>
-            <p data-i18n="how.step2Text"></p>
-          </li>
-          <li>
-            <div class="layers"><canvas id="step-cost"></canvas></div>
-            <h3 data-i18n="how.step3"></h3>
-            <p data-i18n="how.step3Text"></p>
-          </li>
-          <li>
-            <div class="layers"><img alt="" /><canvas id="step-route"></canvas></div>
-            <h3 data-i18n="how.step4"></h3>
-            <p data-i18n="how.step4Text"></p>
-          </li>
-        </ol>
-        <div id="results"></div>
-        <div class="columns">
-          <div>
-            <h3 data-i18n="how.data"></h3>
-            <p data-i18n="how.dataText"></p>
-          </div>
-          <div>
-            <h3 data-i18n="how.limits"></h3>
-            <ul>
-              <li data-i18n="how.limit1"></li>
-              <li data-i18n="how.limit2"></li>
-              <li data-i18n="how.limit3"></li>
-              <li data-i18n="how.limit4"></li>
-            </ul>
-          </div>
-          <div>
-            <h3 data-i18n="how.credits"></h3>
-            <ul>
-              <li><a href="https://zenodo.org/records/15995036" data-i18n="how.creditData"></a></li>
-              <li data-i18n="how.creditImages"></li>
-              <li><a href="%REPOSITORY%" data-i18n="how.creditCode"></a></li>
-              <li data-i18n="how.creditCourse"></li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      </div>
     </main>
   </body>
 </html>

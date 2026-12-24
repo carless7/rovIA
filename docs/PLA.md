@@ -195,10 +195,13 @@ Tot s'executa al navegador de qui visita la web, sense servidor: pàgina estàti
 
 ### Pantalles
 
-1. **Explora:** unes 12 fotos triades, control per veure o amagar la màscara, clic i ruta animada.
-2. **Què en dubta:** mapa d'incertesa i comparació amb l'etiqueta dels experts.
-3. **On s'equivoca:** exemples d'errors, sense amagar-los.
-4. **Com està fet:** dades, taula de models i límits.
+La foto gran sempre és a la pantalla, i cada secció és una manera de mirar-la. A l'ordinador, cap secció fa scroll.
+
+1. **Explora:** 12 fotos triades. Cliques, surt la ruta, i el rover que va fer la foto la recorre.
+2. **Dubtes:** mapa d'incertesa, diferències amb els experts, i l'encert al costat de la seguretat.
+3. **Errors:** la foto partida entre la xarxa i els experts, sense amagar els errors.
+4. **Com funciona:** els quatre passos sobre la foto, i les dades, els límits i els crèdits.
+5. **Resultats:** taula de models i què volen dir els números.
 
 La galeria ha d'incloure errors, i ha de dir quines fotos són del test. Pujar una foto pròpia queda com a extra: amb una foto que no sigui de Mart, la xarxa respondria igualment.
 

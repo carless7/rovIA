@@ -1,15 +1,14 @@
-/* Colour means terrain, and comes from colours.json. Everything else is ink, paper or grey. */
+/* Colour means terrain, and comes from colours.json. Everything else is night, light or grey. */
 :root {
-  --paper: #e3e6e9;
-  --ink: #15181c;
-  --on-ink: #fff;
-  --soft: #474e56;
-  --line: #a9b0b7;
+  --ink: #f4f6f7;
+  --on-ink: #0c0e11;
+  --soft: #b4bcc4;
+  --line: #4d555d;
   --night: #0c0e11;
   --gap: clamp(1rem, 2.4vw, 2.25rem);
-  color-scheme: light;
+  color-scheme: dark;
   accent-color: var(--ink);
-  scrollbar-color: var(--soft) transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 *,
@@ -18,26 +17,13 @@
   box-sizing: border-box;
 }
 
-/* The first screen is dark, like a room with a window to Mars. */
-header,
-#explore {
-  --ink: #f4f6f7;
-  --on-ink: #0c0e11;
-  --soft: #b4bcc4;
-  --line: #4d555d;
-  color: var(--ink);
-  color-scheme: dark;
-  accent-color: var(--ink);
-}
-
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--night);
   color: var(--ink);
   font: 400 0.9375rem/1.5 B612, system-ui, sans-serif;
 }
@@ -62,12 +48,9 @@ h2 {
   text-wrap: balance;
 }
 
-h1 {
-  font-size: clamp(1.9rem, 3.3vw, 3rem);
-}
-
+h1,
 section > h2 {
-  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  font-size: clamp(1.75rem, 2.5vw, 2.1rem);
 }
 
 h3 {
@@ -173,11 +156,15 @@ button.link {
 /* ------------------------------------------------------------ Header */
 
 header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem var(--gap);
-  padding: 0.75rem var(--gap);
+  justify-content: space-between;
+  gap: 0 var(--gap);
+  padding: 0.6rem var(--gap) 0;
   background: var(--night);
 }
 
@@ -190,26 +177,84 @@ header {
 
 nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin-right: auto;
+  order: 3;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 nav a {
-  padding: 0.5rem 0;
-  text-decoration-color: transparent;
+  padding: 0.7rem 0 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: var(--soft);
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-nav a:hover {
-  text-decoration-color: currentcolor;
+nav a:hover,
+nav a[aria-current] {
+  color: var(--ink);
 }
 
-main > section {
-  padding: 0.25rem var(--gap) clamp(3rem, 7vw, 6rem);
+nav a[aria-current] {
+  border-color: var(--ink);
 }
 
-#explore ~ section {
-  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+/* ------------------------------------------------------------ The large photo, and the panel beside it */
+
+main {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--night);
+}
+
+/* The photo itself, out of focus, behind everything. */
+main::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5rem;
+  background: var(--backdrop) center / cover;
+  filter: blur(36px) brightness(0.34);
+}
+
+.view {
+  position: relative;
+  width: min(100%, 100svh);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.panel {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1.25rem var(--gap) 2rem;
+}
+
+.panel > section {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.panel section > h1 + .lead,
+.panel section > h2 + .lead {
+  margin-top: -0.4rem;
+}
+
+main:not([data-view="explore"]) :is(#stage, #keys),
+main:is([data-view="explore"], [data-view="results"]) #lens,
+main:not([data-view="results"]) #models,
+main[data-view="results"] :is(.photos, .legend),
+main.colourless:not([data-view="explore"]) .legend,
+main:not([data-view="explore"]) .legend .key:has(.margin) {
+  display: none;
 }
 
 /* ------------------------------------------------------------ Photos with canvases on top */
@@ -230,39 +275,11 @@ main > section {
   object-fit: cover;
 }
 
-.layers > canvas:not(.lines, #step-terrain, #step-cost, #step-route) {
-  opacity: 0.6;
+.layers > canvas.cells {
+  image-rendering: pixelated;
 }
 
 /* ------------------------------------------------------------ Explore */
-
-main > #explore {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding: 0;
-  background: var(--night);
-}
-
-/* The photo itself, out of focus, behind everything. */
-#explore::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -5rem;
-  background: var(--backdrop) center / cover;
-  filter: blur(36px) brightness(0.34);
-}
-
-.panel {
-  padding: 1.25rem var(--gap) 2rem;
-}
-
-.intro {
-  display: grid;
-  gap: 0.75rem;
-  align-content: start;
-}
 
 #stage {
   cursor: crosshair;
@@ -270,7 +287,8 @@ main > #explore {
   user-select: none;
 }
 
-#stage > span {
+#stage > span,
+#stage-message {
   position: absolute;
   padding: 0.3rem 0.65rem;
   background: rgb(12 14 17 / 0.85);
@@ -279,18 +297,12 @@ main > #explore {
 }
 
 #hint {
-  top: 0.75rem;
+  bottom: 0.75rem;
   left: 0.75rem;
 }
 
-/* The flag is where the hint would be. */
-#hint.low {
-  top: auto;
-  bottom: 4rem;
-}
-
 #stage-message {
-  inset: auto 0.75rem 0.75rem;
+  inset: auto 0.75rem 3.25rem;
 }
 
 .probe {
@@ -340,13 +352,6 @@ main > #explore {
   box-shadow: 0 0 1.5rem 0.4rem rgb(255 255 255 / 0.45);
 }
 
-.view {
-  position: relative;
-  width: min(100%, 100svh);
-  min-width: 0;
-  margin-inline: auto;
-}
-
 .photos {
   display: grid;
   gap: 0.6rem;
@@ -359,10 +364,15 @@ main > #explore {
   justify-content: space-between;
   gap: 0 1rem;
   min-height: 1.5em;
+  font-size: 0.875rem;
 }
 
 .caption span {
   color: var(--soft);
+}
+
+.legend {
+  padding: 0.6rem var(--gap) 0;
 }
 
 .legend,
@@ -477,14 +487,8 @@ main > #explore {
   outline-offset: 2px;
 }
 
-.panel {
-  display: grid;
-  gap: 1.35rem;
-  align-content: start;
-  min-width: 0;
-}
-
-.panel h2,
+.route h2,
+.live h2,
 summary {
   padding: 0;
   font-size: 1rem;
@@ -601,89 +605,98 @@ input[type="range"] {
 }
 
 .live > div {
-  flex: 1 1 16rem;
+  flex: 1 1 12rem;
 }
 
 #live-text {
 }
 
-.no-photos .panel > :not(.intro),
+.no-photos .photos,
+.no-photos .legend,
 .no-photos #hint,
-.no-photos #doubts,
-.no-photos #fails,
-.no-photos #steps {
+.no-photos #lens,
+.no-photos #doubts-tools,
+.no-photos #steps,
+.no-photos #view-explore > :not(h1, .lead, .untrained) {
   display: none;
 }
 
-/* ------------------------------------------------------------ What it doubts */
+/* ------------------------------------------------------------ Doubts */
 
-#doubts > .untrained,
-#fails > .untrained {
-  margin-top: 1rem;
-}
-
-section > h2 + .lead {
-  margin-top: 0.75rem;
-}
-
-#doubts-figures {
+#doubts-tools,
+#doubts-tools ul,
+.meters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1.5rem var(--gap);
-  margin-top: 1.75rem;
+  gap: 0.9rem;
 }
 
-#doubts-figures figure {
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.modes button,
+#steps button {
+  border-color: var(--line);
+  background: rgb(12 14 17 / 0.35);
+  color: var(--ink);
+}
+
+.modes button[aria-pressed="true"],
+#steps button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+#doubts-tools .keys {
+  min-height: 1.5rem;
+}
+
+#doubts-tools ul {
+  padding: 0;
+  list-style: none;
+}
+
+.meters li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+}
+
+.meters b {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.meters .track {
+  grid-column: 1 / -1;
+  height: 0.7rem;
+}
+
+.meters .bar {
+  background: var(--ink);
+}
+
+/* ------------------------------------------------------------ Mistakes */
+
+#fails-case {
   display: grid;
   gap: 0.6rem;
-  align-content: start;
   justify-items: start;
 }
 
-#doubts-figures .layers {
-  width: 100%;
+#fails-case h3 {
+  font-size: 1.375rem;
 }
 
-#doubts-figures canvas {
-  opacity: 0.85;
-}
-
-figcaption {
-  font-weight: 700;
-}
-
-figcaption.small {
-  font-weight: 400;
-}
-
-/* ------------------------------------------------------------ Where it fails */
-
-#fails-list h3 {
-  margin-top: 2.25rem;
-}
-
-#fails-list h3 + .lead {
-  margin-top: 0.25rem;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 2rem var(--gap);
-  margin-top: 1rem;
-}
-
-.cards article {
-  display: grid;
-  gap: 0.35rem;
-  align-content: start;
-  justify-items: start;
+#lens:not(.compare) :is(.two, .tag, i, input) {
+  display: none;
 }
 
 .compare {
   --split: 50%;
-  width: 100%;
-  margin-bottom: 0.4rem;
 }
 
 .compare .one {
@@ -708,8 +721,8 @@ figcaption.small {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 2.4rem;
+  height: 2.4rem;
   border: 3px solid #fff;
   border-radius: 50%;
   background: var(--night);
@@ -727,63 +740,100 @@ figcaption.small {
 
 .compare:has(input:focus-visible) {
   outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline-offset: -3px;
 }
 
 .tag {
   position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
-  padding: 0.15rem 0.5rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  padding: 0.3rem 0.65rem;
   background: rgb(12 14 17 / 0.85);
   color: #fff;
-  font-size: 0.8125rem;
+  pointer-events: none;
 }
 
 .tag.right {
   left: auto;
-  right: 0.6rem;
+  right: 0.75rem;
 }
 
 /* ------------------------------------------------------------ How it works */
 
 #steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-  gap: 1.5rem;
-  margin-top: 1.5rem;
+  gap: 0.5rem;
   list-style: none;
 }
 
-#steps h3 {
-  margin-top: 0.6rem;
+#steps button {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
+#steps button > span:last-child {
+  display: grid;
+  padding: 0.35rem 0.75rem 0.35rem 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+#steps b {
+  font-size: 1rem;
 }
 
 #step-cost {
   image-rendering: pixelated;
 }
 
-#results > h3 {
-  margin-top: 3rem;
+.more {
+  display: grid;
+  gap: 0.75rem;
 }
 
-#results > p {
+.more details > :not(summary) {
+  margin-top: 0.4rem;
+}
+
+.more li {
+  margin: 0 0 0.25rem 1.1rem;
+}
+
+/* ------------------------------------------------------------ Results */
+
+#models {
+  padding: 1rem var(--gap) 0;
+}
+
+#results-text {
+  display: grid;
+  gap: 0.7rem;
+  font-size: 0.875rem;
+}
+
+#results-text h3 {
   margin-top: 0.4rem;
 }
 
 .scroll {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   overflow-x: auto;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 0.875rem;
 }
 
 th,
 td {
-  padding: 0.55rem 1.25rem 0.55rem 0;
+  padding: 0.4rem 1rem 0.4rem 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -798,6 +848,10 @@ tbody th {
   font-weight: 400;
 }
 
+#models tbody th {
+  white-space: nowrap;
+}
+
 th em {
   display: block;
   font-style: normal;
@@ -806,19 +860,19 @@ th em {
 }
 
 .number {
-  padding-right: 2.5rem;
+  padding-right: 1.5rem;
   text-align: right;
 }
 
 .overlap {
   display: grid;
-  gap: 0.25rem;
-  min-width: 5rem;
+  gap: 0.2rem;
+  min-width: 4rem;
 }
 
 .track {
-  height: 0.4rem;
-  background: rgb(21 24 28 / 0.12);
+  height: 0.35rem;
+  background: rgb(255 255 255 / 0.16);
 }
 
 .bar {
@@ -826,85 +880,99 @@ th em {
   height: 100%;
 }
 
-.columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 2rem var(--gap);
-  margin-top: 3rem;
-}
-
-.columns h3 {
-  margin-bottom: 0.4rem;
-}
-
-.columns li {
-  margin: 0 0 0.4rem 1.1rem;
-}
-
-/* ------------------------------------------------------------ Wide and short screens */
+/* ------------------------------------------------------------ Beside each other: the page itself never scrolls */
 
 @media (min-width: 64rem) {
   :root {
     --side: min(62.5vw, max(30rem, 100svh));
   }
 
-  /* The photo takes the whole height, from the corner, and stays while the rest scrolls. */
-  #explore {
+  main {
     display: grid;
     grid-template-columns: var(--side) minmax(0, 1fr);
-    min-height: 100svh;
+    height: 100svh;
   }
 
   .view {
     width: auto;
+    height: 100svh;
     margin: 0;
-    position: sticky;
-    top: min(0px, 100svh - var(--side));
-    align-self: start;
+    overflow: hidden;
   }
 
   header {
     position: absolute;
-    z-index: 2;
-    top: 0;
     right: 0;
     left: var(--side);
     background: none;
   }
 
-  .panel {
-    padding-top: 4.25rem;
+  nav {
+    border-bottom: 1px solid var(--line);
   }
 
-  #explore h1 {
-    font-size: 2.1rem;
+  .panel {
+    grid-template-rows: 1fr auto;
+    height: 100svh;
+    padding: 7.1rem var(--gap) 1.1rem;
+    overflow-y: auto;
+  }
+
+  /* On the sky, where there is seldom anything to see. */
+  .legend {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: 100%;
+    padding: 0.5rem 0.9rem;
+    background: rgb(12 14 17 / 0.72);
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .opacity {
+    pointer-events: auto;
   }
 
   #strip {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.3rem;
     overflow: visible;
   }
-}
 
-/* A narrow column beside the photo: the menu goes in two lines. */
-@media (min-width: 64rem) and (max-width: 110rem) {
-  header {
-    justify-content: space-between;
-  }
-
-  header nav {
-    order: 3;
-    width: 100%;
-    gap: 0 1.25rem;
+  .panel > section {
+    gap: 1rem;
   }
 
   .panel {
-    padding-top: 6.5rem;
+    gap: 1.1rem;
   }
 
-  #strip {
-    grid-template-columns: repeat(6, 1fr);
+  /* What is opened takes the place of what is below it, so that nothing has to scroll. */
+  #view-explore:has(details[open]) .live,
+  main[data-view="how"]:has(details[open]) .photos {
+    display: none;
+  }
+
+  /* There is room for larger ones where the panel has less to say. */
+  main:not([data-view="explore"]) #strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  main[data-view="fails"] #strip {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  #strip button {
+    max-width: 6.5rem;
+  }
+
+  #models {
+    height: 100svh;
+    padding: 1.25rem var(--gap);
+    overflow-y: auto;
   }
 }
 
@@ -913,30 +981,105 @@ th em {
     --side: min(57vw, max(30rem, 100svh));
   }
 
-  header nav {
-    gap: 0 0.7rem;
+  nav {
     font-size: 0.875rem;
   }
 }
 
-@media (max-width: 30rem) {
-  header {
-    gap: 0 1rem;
-  }
-
-  nav {
-    order: 3;
-    width: 100%;
-    gap: 0 1rem;
+/* Low screens, such as a small laptop. */
+@media (min-width: 64rem) and (max-height: 56rem) {
+  .panel {
+    gap: 0.9rem;
+    padding-top: 6.6rem;
     font-size: 0.875rem;
   }
 
-  nav a {
-    padding: 0.2rem 0;
+  .panel > section {
+    gap: 0.75rem;
   }
 
-  header .switch {
-    margin-left: auto;
+  #topview {
+    height: 10rem;
+  }
+
+  .length {
+    font-size: 1.6rem;
+  }
+
+  #readout {
+    gap: 0.25rem;
+  }
+
+  .crossed li {
+    padding: 0.05rem 0;
+  }
+
+  #steps button {
+    grid-template-columns: 4rem 1fr;
+  }
+
+  main[data-view="how"] #strip {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  #results-text {
+    gap: 0.5rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-height: 47rem) {
+  .panel {
+    padding-top: 6.2rem;
+  }
+
+  .panel > section {
+    gap: 0.55rem;
+  }
+
+  h1,
+  section > h2 {
+    font-size: 1.6rem;
+  }
+
+  #topview {
+    height: 8.5rem;
+  }
+
+  .crosses {
+    display: none;
+  }
+
+  .live {
+    padding-top: 0.6rem;
+    font-size: 0.8125rem;
+  }
+
+  #steps button > span:last-child {
+    padding-block: 0.1rem;
+  }
+
+  #results-text {
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+  }
+
+  #models td,
+  #models th {
+    padding-block: 0.25rem;
+  }
+}
+
+/* One above the other: the photo, then the other photos, then the rest. */
+@media (max-width: 63.99rem) {
+  .photos {
+    order: -1;
+  }
+}
+
+@media (max-width: 30rem) {
+  nav {
+    gap: 0.9rem;
+    font-size: 0.875rem;
   }
 
   fieldset {
@@ -958,11 +1101,5 @@ th em {
 
   .opacity {
     margin-left: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
   }
 }

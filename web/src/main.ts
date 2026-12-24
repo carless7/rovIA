@@ -6,8 +6,9 @@ import { agreement } from "./decode.ts";
 import { $, h } from "./dom.ts";
 import { renderDoubts } from "./doubts.ts";
 import { centre, depthAtRow, fit, flag, ribbon, rowAtDepth, smooth } from "./draw.ts";
-import { renderFails } from "./fails.ts";
+import { casesOf, renderFail } from "./fails.ts";
 import { renderResults } from "./how.ts";
+import { showLens } from "./lens.ts";
 import { type Key, language, number, setLanguage, startLanguage, t, translatePage } from "./i18n.ts";
 import { type LiveResult, type Progress, runLive, RUNTIME_BYTES } from "./live.ts";
 import { CLASS_NAMES, costImage, shareColours, show, terrainImage } from "./paint.ts";
@@ -51,6 +52,11 @@ let route: Route | null = null;
 /** Photos where the visitor ran the network, by id. */
 const live = new Map<string, LiveResult & { match: number }>();
 let liveStep: Progress | "failed" | null = null;
+
+/** Every section is another way to look at the same large photo. The address says which one is open. */
+const SECTIONS = ["explore", "doubts", "fails", "how", "results"] as const;
+let section: (typeof SECTIONS)[number] = "explore";
+let step = 4;
 
 const stage = new Stage($("#stage"));
 const untrained = (): boolean => model?.trained === false || results?.final === false;
@@ -97,10 +103,9 @@ function drawRoute(animate = false, delay = 0): void {
   const { data, camera } = current;
   const { cells } = route;
   const end = cells.at(-1) ?? goal;
-  $("#hint").classList.toggle("low", end[0] < GRID * 0.25 && end[1] < GRID * 0.7);
   stage.setPlan({ camera, mask: data.mask, rover: current.item.rover, start: defaultStart(cost), goal: end, cells }, animate, delay);
   renderReadout();
-  if (stepsVisible) renderSteps();
+  if (section === "how") renderSteps();
 }
 
 function problem(): string {
@@ -116,7 +121,7 @@ function problem(): string {
 function renderReadout(): void {
   if (!current || !route) return;
   const { data, camera } = current;
-  const message = problem();
+  const message = section === "explore" ? problem() : "";
   const alert = $("#stage-message");
   alert.textContent = message;
   alert.hidden = !message;
@@ -142,7 +147,7 @@ function renderReadout(): void {
   box.replaceChildren(
     h("p", { class: "length" }, t("route.length", { metres: number(route.lengthM, 1) })),
     h("p", { class: "small" }, t("route.time", { minutes: number(Math.max(1, minutes)) })),
-    h("p", { class: "small" }, t("route.crosses")),
+    h("p", { class: "small crosses" }, t("route.crosses")),
     bar,
     list,
     h(
@@ -216,7 +221,11 @@ function changeConfig(next: Partial<PlannerConfig>): void {
 sliders.sand.addEventListener("input", () => changeConfig({ sand: sliders.sand.valueAsNumber }));
 sliders.margin.addEventListener("input", () => changeConfig({ clearanceM: sliders.margin.valueAsNumber }));
 sliders.doubt.addEventListener("input", () => changeConfig({ doubt: sliders.doubt.valueAsNumber }));
-sliders.opacity.addEventListener("input", () => stage.setOpacity(sliders.opacity.valueAsNumber / 100));
+const opacity = (): number => sliders.opacity.valueAsNumber / 100;
+sliders.opacity.addEventListener("input", () => {
+  stage.setOpacity(opacity());
+  renderSection();
+});
 $("#reset").addEventListener("click", () => changeConfig(DEFAULT_CONFIG));
 
 // ---------------------------------------------------------------- Photos
@@ -224,7 +233,7 @@ $("#reset").addEventListener("click", () => changeConfig(DEFAULT_CONFIG));
 function renderStrip(): void {
   const list = $("#strip");
   list.replaceChildren(
-    ...gallery.items.map((item) => {
+    ...(section === "fails" ? casesOf(gallery.items) : gallery.items).map((item) => {
       const title = titleOf(item);
       const picture = h("img", { src: galleryUrl(item.thumb ?? item.image), alt: "", decoding: "async" });
       return h(
@@ -265,7 +274,7 @@ async function select(item: Item): Promise<void> {
     if (liveStep === "failed") liveStep = null;
     stage.setPhoto(galleryUrl(item.image), titleOf(item));
     // The same photo, out of focus, fills the rest of the screen.
-    $("#explore").style.setProperty("--backdrop", `url("${galleryUrl(item.thumb ?? item.image)}")`);
+    $("main").style.setProperty("--backdrop", `url("${galleryUrl(item.thumb ?? item.image)}")`);
     recompute({ reveal: true, animate: true });
     renderPhoto();
   } catch (error) {
@@ -281,34 +290,91 @@ async function select(item: Item): Promise<void> {
 /** Everything that depends on the chosen photo, apart from the route. */
 function renderPhoto(): void {
   if (!current) return;
-  const { item, data } = current;
+  const { item } = current;
   $("#photo-title").textContent = titleOf(item);
   $("#photo-from").textContent = t("explore.from", { rover: item.rover, split: t(`split.${item.split}`) });
   markStrip();
-  renderDoubts(item, data, gallery.size);
+  renderSection();
   renderLive();
 }
 
-/** The four pictures of "How it works" follow the route, but only while they are on screen. */
-let stepsVisible = false;
-new IntersectionObserver(([entry]) => {
-  stepsVisible = entry.isIntersecting;
-  if (stepsVisible) renderSteps();
-}).observe($("#steps"));
+/** What the large photo shows, and the part of the panel that goes with it. */
+function renderSection(): void {
+  if (section === "fails") {
+    renderFail(current?.item ?? null, current?.data ?? null, gallery.size, opacity(), !untrained(), () => open("explore"));
+  }
+  if (!current) return;
+  if (section === "doubts") renderDoubts(current.item, current.data, gallery.size, opacity());
+  if (section === "how") renderSteps();
+}
 
+function open(next: (typeof SECTIONS)[number]): void {
+  if (location.hash === `#${next}`) showSection(next);
+  else location.hash = next; // and the event below does the rest, so that the back button works
+}
+
+function showSection(next: (typeof SECTIONS)[number]): void {
+  section = next;
+  $("main").dataset.view = section;
+  for (const name of SECTIONS) {
+    $(`#view-${name}`).hidden = name !== section;
+    const link = $(`nav a[href="#${name}"]`);
+    if (name === section) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  $(".panel").scrollTop = 0;
+  window.scrollTo(0, 0);
+  renderStrip();
+  renderReadout();
+  const cases = casesOf(gallery.items);
+  if (section === "fails" && cases.length && current && !cases.includes(current.item)) void select(cases[0]);
+  else renderSection();
+}
+
+const sectionAsked = (): (typeof SECTIONS)[number] | undefined => SECTIONS.find((name) => location.hash === `#${name}`);
+window.addEventListener("hashchange", () => {
+  const next = sectionAsked();
+  if (next) showSection(next);
+});
+
+/** The four pictures of "How it works" follow the route, and the chosen one is also the large photo. */
 function renderSteps(): void {
   if (!current || !route) return;
   const { item, data, camera } = current;
   const url = galleryUrl(item.image);
   for (const image of document.querySelectorAll<HTMLImageElement>("#steps img")) if (!image.src.endsWith(url)) image.src = url;
-  show($("#step-terrain"), terrainImage(data.mask, camera.size));
-  show($("#step-cost"), costImage(cost));
+  const terrain = terrainImage(data.mask, camera.size);
+  const costs = costImage(cost);
+  show($("#step-terrain"), terrain);
+  show($("#step-cost"), costs);
+  const line = route.cells.map((cell) => centre(camera, cell));
+  const draw = (ctx: CanvasRenderingContext2D, width: number, thick: number, height: number): void => {
+    const scale = width / camera.size;
+    const points = line.map(([x, y]) => [x * scale, y * scale] as [number, number]);
+    if (!points.length) return;
+    ribbon(ctx, smooth(points), () => thick);
+    flag(ctx, points[points.length - 1], height);
+  };
   const { ctx, width } = fit($("#step-route"));
-  const scale = width / camera.size;
-  const line = route.cells.map((cell) => centre(camera, cell).map((v) => v * scale) as [number, number]);
-  if (!line.length) return;
-  ribbon(ctx, smooth(line), () => 3);
-  flag(ctx, line[line.length - 1], 20);
+  draw(ctx, width, 3, 20);
+  for (const button of document.querySelectorAll<HTMLElement>("#steps button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.step === String(step)));
+  }
+  showLens({
+    photo: url,
+    alt: titleOf(item),
+    image: step === 2 ? terrain : step === 3 ? costs : null,
+    opacity: 1,
+    terrain: step === 2,
+    lines: step === 4 ? (context, side) => draw(context, side, side / 90, 34) : undefined,
+  });
+}
+
+for (const button of document.querySelectorAll<HTMLElement>("#steps button")) {
+  button.addEventListener("click", () => {
+    step = Number(button.dataset.step);
+    renderSteps();
+  });
 }
 
 // ---------------------------------------------------------------- The network, live
@@ -378,10 +444,6 @@ function render(): void {
   renderStrip();
   renderPhoto();
   renderReadout();
-  renderFails(gallery.items, gallery.size, !untrained(), (item) => {
-    $("#explore").scrollIntoView();
-    void select(item);
-  });
   renderResults(results, untrained());
   stage.draw();
 }
@@ -401,7 +463,7 @@ window.addEventListener("resize", () => {
 async function start(): Promise<void> {
   startLanguage();
   shareColours();
-  stage.setOpacity(sliders.opacity.valueAsNumber / 100);
+  stage.setOpacity(opacity());
   const [photos, network, numbers] = await Promise.all([
     loadJson<Gallery>("/gallery/gallery.json"),
     loadJson<Model>("/model/model.json"),
@@ -420,6 +482,7 @@ async function start(): Promise<void> {
     return;
   }
   await select(gallery.items.find((item) => item.kind === "success") ?? gallery.items[0]);
+  showSection(sectionAsked() ?? section);
   await document.fonts.ready;
   stage.draw();
 }

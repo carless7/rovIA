@@ -1,13 +1,14 @@
 {
   "title": { "en": "{name}: where can a Mars rover go?", "ca": "{name}: per on pot passar un rover a Mart?" },
   "nav.explore": { "en": "Explore", "ca": "Explora" },
-  "nav.doubts": { "en": "What it doubts", "ca": "Què en dubta" },
-  "nav.fails": { "en": "Where it fails", "ca": "On s'equivoca" },
+  "nav.doubts": { "en": "Doubts", "ca": "Dubtes" },
+  "nav.fails": { "en": "Mistakes", "ca": "Errors" },
   "nav.how": { "en": "How it works", "ca": "Com funciona" },
+  "nav.results": { "en": "Results", "ca": "Resultats" },
+  "percent": { "en": "%", "ca": " %" },
   "nav.sections": { "en": "Sections", "ca": "Seccions" },
   "nav.language": { "en": "Language", "ca": "Idioma" },
   "nav.skip": { "en": "Skip to the photo", "ca": "Ves a la foto" },
-
   "explore.title": { "en": "Where can the rover go?", "ca": "Per on pot passar el rover?" },
   "explore.lead": {
     "en": "These photos were taken by rovers on Mars. A neural network colours the ground, and a planner looks for a way to the flag that avoids sand and rocks.",
@@ -35,23 +36,16 @@
   "split.test": { "en": "test photo", "ca": "foto de prova" },
   "split.val": { "en": "validation photo", "ca": "foto de validació" },
   "split.train": { "en": "training photo", "ca": "foto d'entrenament" },
-
   "untrained": {
     "en": "The network is not trained yet. These colours only test the app and are not results.",
     "ca": "La xarxa encara no està entrenada. Aquests colors només serveixen per provar l'aplicació i no són resultats."
   },
-
   "class.0": { "en": "soil", "ca": "sòl" },
   "class.1": { "en": "bedrock", "ca": "roca mare" },
   "class.2": { "en": "sand", "ca": "sorra" },
   "class.3": { "en": "big rock", "ca": "roca gran" },
   "class.4": { "en": "not analysed", "ca": "sense analitzar" },
   "class.margin": { "en": "margin", "ca": "marge" },
-  "class.outLong": {
-    "en": "sky, the rover itself, or ground beyond 30 m",
-    "ca": "cel, el mateix rover o terreny a més de 30 m"
-  },
-
   "route.heading": { "en": "Route", "ca": "Ruta" },
   "route.length": { "en": "about {metres} m", "ca": "uns {metres} m" },
   "route.crosses": { "en": "What it crosses", "ca": "Què travessa" },
@@ -90,7 +84,6 @@
     "en": "There is no free ground to start from. Try a smaller margin around rocks, or another photo.",
     "ca": "No hi ha terreny lliure per començar. Prova un marge més petit al voltant de les roques o una altra foto."
   },
-
   "control.heading": { "en": "How careful should it be?", "ca": "Fins a quin punt ha de ser prudent?" },
   "control.sand": { "en": "Cost of sand", "ca": "Cost de la sorra" },
   "control.sandValue": { "en": "{n} times soil", "ca": "{n} vegades el sòl" },
@@ -103,7 +96,6 @@
   "control.doubt2": { "en": "quite a lot", "ca": "bastant" },
   "control.doubt3": { "en": "as much as possible", "ca": "tant com es pugui" },
   "control.reset": { "en": "Reset", "ca": "Restableix" },
-
   "live.heading": { "en": "Run the network here", "ca": "Fes funcionar la xarxa aquí" },
   "live.text": {
     "en": "These colours were computed beforehand. Your browser can compute them again. The first time it downloads up to {mb} MB.",
@@ -128,17 +120,22 @@
     "en": "The network is not available to run right now. The colours were computed beforehand.",
     "ca": "Ara mateix la xarxa no està disponible per executar-la. Els colors es van calcular abans."
   },
-
   "doubts.title": { "en": "What it doubts", "ca": "Què en dubta" },
   "doubts.lead": {
-    "en": "The network says how sure it is of every pixel. When the white areas of the second and third pictures coincide, its doubts are useful: they point at its mistakes. This is the photo you chose above.",
-    "ca": "La xarxa diu com n'està de segura de cada píxel. Quan les zones blanques de la segona i la tercera imatge coincideixen, els dubtes són útils: assenyalen els errors. És la foto que has triat a dalt."
+    "en": "The network says how sure it is of every pixel. Its doubts help when they fall where it is wrong. Compare the two maps: in some photos they do not coincide.",
+    "ca": "La xarxa diu com n'està de segura de cada píxel. Els dubtes serveixen quan cauen on s'equivoca. Compara els dos mapes: en algunes fotos no coincideixen."
   },
-  "doubts.network": { "en": "What the network sees", "ca": "Què hi veu la xarxa" },
+  "doubts.networkText": {
+    "en": "The terrain as the network paints it.",
+    "ca": "El terreny tal com el pinta la xarxa."
+  },
+  "doubts.photo": { "en": "In this photo", "ca": "En aquesta foto" },
+  "doubts.right": { "en": "Pixels right", "ca": "Píxels encertats" },
+  "doubts.confident": { "en": "How sure it was", "ca": "Com n'estava, de segura" },
+  "doubts.network": { "en": "What it sees", "ca": "Què hi veu" },
   "doubts.doubt": { "en": "Where it doubts", "ca": "On dubta" },
   "doubts.sure": { "en": "sure", "ca": "segura" },
   "doubts.unsure": { "en": "unsure", "ca": "insegura" },
-  "doubts.compare": { "en": "Against the experts", "ca": "Comparada amb els experts" },
   "doubts.differences": { "en": "Differences", "ca": "Diferències" },
   "doubts.experts": { "en": "Experts' labels", "ca": "Etiqueta dels experts" },
   "doubts.different": { "en": "different from the experts", "ca": "diferent dels experts" },
@@ -147,29 +144,22 @@
     "en": "There is no expert label for this photo.",
     "ca": "Aquesta foto no té etiqueta dels experts."
   },
-
   "fails.title": { "en": "Where it fails", "ca": "On s'equivoca" },
   "fails.lead": {
-    "en": "We chose these photos because the network gets them wrong. Drag the line to compare it with the experts.",
-    "ca": "Hem triat aquestes fotos perquè la xarxa s'hi equivoca. Arrossega la línia per comparar-la amb els experts."
+    "en": "We chose these photos to show its limits. Drag the line to compare the network with the experts.",
+    "ca": "Hem triat aquestes fotos per ensenyar-ne els límits. Arrossega la línia per comparar la xarxa amb els experts."
   },
-  "fails.failure": { "en": "Mistakes", "ca": "Errors" },
-  "fails.otherRover": { "en": "Photos from other rovers", "ca": "Fotos d'altres rovers" },
-  "fails.otherRoverText": {
-    "en": "The network only learned from Curiosity. These cameras and places are new to it.",
-    "ca": "La xarxa només ha après del Curiosity. Aquestes càmeres i aquests llocs són nous per a ella."
-  },
+  "fails.failure": { "en": "Mistake", "ca": "Error" },
+  "fails.otherRover": { "en": "Another rover", "ca": "Un altre rover" },
   "fails.none": { "en": "There are no examples here yet.", "ca": "Encara no hi ha exemples." },
   "fails.network": { "en": "network", "ca": "xarxa" },
   "fails.experts": { "en": "experts", "ca": "experts" },
-  "fails.photo": { "en": "photo", "ca": "foto" },
   "fails.slider": { "en": "Compare {left} and {right}", "ca": "Compara {left} i {right}" },
   "fails.scores": {
     "en": "Pixels right: {accuracy}%. Mean overlap (mIoU): {miou}.",
     "ca": "Píxels encertats: {accuracy} %. Solapament mitjà (mIoU): {miou}."
   },
   "fails.open": { "en": "Plan a route here", "ca": "Planifica-hi una ruta" },
-
   "how.title": { "en": "How it works", "ca": "Com funciona" },
   "how.step1": { "en": "Photo", "ca": "Foto" },
   "how.step1Text": {
@@ -199,13 +189,14 @@
   "how.testImages": { "en": "Test photos: {n}.", "ca": "Fotos de prova: {n}." },
   "how.models": { "en": "Models we compared", "ca": "Models que hem comparat" },
   "how.modelsText": {
-    "en": "IoU is the overlap between the network and the experts: 0 is none and 1 is perfect. mIoU is the mean of the four classes. We chose the model with the validation photos, not with the test.",
-    "ca": "L'IoU és el solapament entre la xarxa i els experts: 0 és gens i 1 és perfecte. L'mIoU és la mitjana de les quatre classes. Hem triat el model amb les fotos de validació, no amb les de prova."
+    "en": "IoU is the overlap between the network and the experts: 0 is none and 1 is perfect. mIoU is the mean of the four classes. We chose the model with the validation photos, not with the test. All but SegFormer are U-Nets, at 256 px unless it says otherwise.",
+    "ca": "L'IoU és el solapament entre la xarxa i els experts: 0 és gens i 1 és perfecte. L'mIoU és la mitjana de les quatre classes. Hem triat el model amb les fotos de validació, no amb les de prova. Totes són U-Net menys SegFormer, a 256 px si no diu res més."
   },
   "how.model": { "en": "Model", "ca": "Model" },
   "how.valMiou": { "en": "Validation mIoU", "ca": "mIoU de validació" },
   "how.testMiou": { "en": "Test mIoU", "ca": "mIoU de prova" },
-  "how.parameters": { "en": "Parameters", "ca": "Paràmetres" },
+  "how.parameters": { "en": "Parameters (millions)", "ca": "Paràmetres (milions)" },
+  "how.used": { "en": "This page uses the one with an asterisk.", "ca": "Aquesta pàgina fa servir el de l'asterisc." },
   "how.selected": { "en": "used on this page", "ca": "el d'aquesta pàgina" },
   "how.rockText": {
     "en": "The test scores are lower mostly because of big rock. It is only {share}% of the test, and the network takes some cliffs for it that the experts call bedrock. Without that class, the mean of our model is {val} in validation and {test} in the test.",
@@ -228,7 +219,10 @@
     "en": "The network is not trained yet, so there are no results to show.",
     "ca": "La xarxa encara no està entrenada, o sigui que no hi ha resultats per ensenyar."
   },
-  "how.noResults": { "en": "The results are not available right now.", "ca": "Els resultats no estan disponibles ara mateix." },
+  "how.noResults": {
+    "en": "The results are not available right now.",
+    "ca": "Els resultats no estan disponibles ara mateix."
+  },
   "how.limits": { "en": "Limits", "ca": "Límits" },
   "how.limit1": {
     "en": "Distances assume flat ground and a level camera. On a slope they are wrong.",
@@ -256,5 +250,6 @@
   "how.creditCourse": {
     "en": "A Deep Learning course project. It is not affiliated with NASA.",
     "ca": "Un projecte d'un curs de Deep Learning. No està afiliat a la NASA."
-  }
+  },
+  "results.title": { "en": "How good is it?", "ca": "Com de bona és?" }
 }

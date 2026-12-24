@@ -41,6 +41,10 @@ async function open(options = {}, prepare = async () => {}) {
 const shot = async (page, name, fullPage = false) => {
   if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `${name}.png`), fullPage });
 };
+const section = async (page, name) => {
+  await page.click(`nav a[href="#${name}"]`);
+  await page.locator(`#view-${name}`).waitFor();
+};
 const readout = (page) => page.locator("#readout").innerText();
 const ready = (page) => page.locator("#readout .length").waitFor();
 const clickAt = async (page, x, y) => {
@@ -84,7 +88,7 @@ const tests = {
     await ready(page);
     const id = await page.locator('#strip [aria-current="true"]').getAttribute("data-id");
     const expected = pngBytes(items.find((item) => item.id === id).prediction);
-    await page.locator("#step-terrain").scrollIntoViewIfNeeded();
+    await section(page, "how");
     await page.waitForFunction((side) => document.querySelector("#step-terrain").width === side, size);
     const seen = await page.evaluate(() => {
       const canvas = document.querySelector("#step-terrain");
@@ -197,6 +201,60 @@ const tests = {
     await page.context().close();
   },
 
+  async "has five sections, and none of them scrolls beside the photo"() {
+    for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
+      const page = await open({ viewport: { width, height } });
+      await ready(page);
+      for (const lang of ["ca", "en"]) {
+        await page.click(`[data-lang="${lang}"]`);
+        for (const name of ["doubts", "fails", "how", "results", "explore"]) {
+          await section(page, name);
+          assert.equal(await page.locator(".panel > section:visible").count(), 1);
+          const extra = await page.evaluate(() =>
+            ["html", ".panel", "#models"].map((which) => {
+              const node = document.querySelector(which);
+              return Math.max(0, node.scrollHeight - node.clientHeight);
+            }),
+          );
+          assert.deepEqual(extra, [0, 0, 0], `${name} at ${width} x ${height} in ${lang}`);
+        }
+      }
+      await page.context().close();
+    }
+  },
+
+  async "keeps the photo from one section to the next, and the back button works"() {
+    const page = await open();
+    await ready(page);
+    const title = () => page.locator("#photo-title").innerText();
+    await section(page, "fails");
+    const failure = items.find((item) => item.kind === "failure") ?? items.find((item) => item.kind !== "success");
+    if (!failure) return page.context().close();
+    await page.getByRole("heading", { name: failure.title.en }).waitFor();
+    assert.equal(await page.locator("#strip button").count(), items.filter((item) => item.kind !== "success").length);
+    const box = await page.locator("#lens").boundingBox();
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.5);
+    assert.ok(Math.abs((await page.locator("#lens input").inputValue()) - 80) < 4);
+
+    await section(page, "doubts");
+    assert.equal(await title(), failure.title.en);
+    const seen = () => page.evaluate(() => document.querySelector("#lens .one").toDataURL());
+    const doubt = await seen();
+    await page.getByRole("button", { name: strings["doubts.experts"].en }).click();
+    assert.notEqual(await seen(), doubt);
+
+    await page.goBack();
+    await page.locator("#view-fails").waitFor();
+    await page.getByRole("button", { name: strings["fails.open"].en }).click();
+    await page.locator("#view-explore").waitFor();
+    assert.equal(await title(), failure.title.en);
+    assert.equal(await page.locator("#strip button").count(), items.length);
+    await page.goto(`${url}#how`);
+    await page.reload();
+    await page.locator("#view-how").waitFor();
+    await page.context().close();
+  },
+
   async "says when the network is not trained, and shows results when it is"() {
     const model = { ...read("model/model.json"), trained: false };
     let results = { ...read("results.json"), final: false };
@@ -207,8 +265,9 @@ const tests = {
       ]);
     let page = await open({}, prepare);
     await ready(page);
-    assert.equal(await page.locator("#explore .untrained").isVisible(), true);
-    assert.equal(await page.locator("#results table").count(), 0);
+    assert.equal(await page.locator("#view-explore .untrained").isVisible(), true);
+    await section(page, "results");
+    assert.equal(await page.locator("main table").count(), 0);
     assert.equal(await page.getByText("mIoU").count(), 0);
     await page.context().close();
 
@@ -232,8 +291,8 @@ const tests = {
     page = await open({}, prepare);
     await ready(page);
     assert.equal(await page.locator(".untrained:visible").count(), 0);
-    assert.equal(await page.locator("#results table").count(), 2);
-    await page.locator("#results").scrollIntoViewIfNeeded();
+    await section(page, "results");
+    assert.equal(await page.locator("main table:visible").count(), 2);
     await shot(page, "results", true);
     await page.context().close();
   },

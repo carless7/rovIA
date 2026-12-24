@@ -22,6 +22,10 @@ npm run e2e      # drives the build in the installed Edge or Chrome, with dev-da
 
 ## Decisions
 
+- **One large photo, five sections.** Each section is another way to look at the same photo, and the address (`#doubts`)
+  says which one is open. Beside the photo nothing scrolls, and a browser test checks it at four screen sizes.
+- **The rover is drawn by our own code** (`src/rover.ts`): simple solids, seen by the same camera as the planner. It is
+  the rover that took the photo, smaller than it really is, and in greys, because colour means terrain.
 - **PNG files are decoded by our own code** (`src/png.ts`). Reading a canvas back is not exact in every browser, and one
   wrong grey level is a wrong class.
 - **Two builds of ONNX Runtime are served.** The usual WebGPU build is over the 25 MiB per file that the host allows,

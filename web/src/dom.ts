@@ -19,20 +19,3 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   node.append(...children.filter((child): child is Node | string => Boolean(child)));
   return node;
 }
-
-/** A photo with canvases on top, all of the same size. */
-export function layers(photo: string, alt: string, ...canvases: HTMLCanvasElement[]): HTMLDivElement {
-  return h("div", { class: "layers" }, h("img", { src: photo, alt, loading: "lazy", decoding: "async" }), ...canvases);
-}
-
-export function whenVisible(node: Element, run: () => void): void {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      run();
-    },
-    { rootMargin: "400px" },
-  );
-  observer.observe(node);
-}

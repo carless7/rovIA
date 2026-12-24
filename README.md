@@ -2,7 +2,7 @@
 
 **Where can a Mars rover go?** A neural network colours the ground in real photos taken by NASA rovers, you choose a destination, and a planner finds a way there that avoids sand and big rocks. Everything runs in the browser, without a server.
 
-![The page: the network colours the ground of a photo and a route goes around the sand and the rocks](docs/demo.gif)
+![The page: the network colours the ground of a photo, and a small rover drives the route around the sand and the rocks](docs/demo.gif)
 
 The page is not published yet. To try it on your computer:
 

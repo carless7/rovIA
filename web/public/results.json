@@ -51,8 +51,8 @@
   {
    "id": "e2_mobilenet_random",
    "name": {
-    "en": "U-Net with MobileNetV3, 256 px, from scratch",
-    "ca": "U-Net amb MobileNetV3, 256 px, des de zero"
+    "en": "MobileNetV3, from scratch",
+    "ca": "MobileNetV3, des de zero"
    },
    "val_miou": 0.703,
    "test_miou": 0.63,
@@ -68,8 +68,8 @@
   {
    "id": "e1_unet_scratch",
    "name": {
-    "en": "U-Net of our own, 256 px",
-    "ca": "U-Net pròpia, 256 px"
+    "en": "U-Net of our own",
+    "ca": "U-Net pròpia"
    },
    "val_miou": 0.708,
    "test_miou": 0.654,
@@ -85,8 +85,8 @@
   {
    "id": "e2_mobilenet_frozen",
    "name": {
-    "en": "U-Net with MobileNetV3, 256 px, frozen encoder",
-    "ca": "U-Net amb MobileNetV3, 256 px, encoder congelat"
+    "en": "MobileNetV3, frozen",
+    "ca": "MobileNetV3, congelat"
    },
    "val_miou": 0.755,
    "test_miou": 0.653,
@@ -102,8 +102,8 @@
   {
    "id": "e3_mobilenet_weighted",
    "name": {
-    "en": "U-Net with MobileNetV3, 256 px, weighted loss",
-    "ca": "U-Net amb MobileNetV3, 256 px, pèrdua ponderada"
+    "en": "MobileNetV3, weighted loss",
+    "ca": "MobileNetV3, pèrdua ponderada"
    },
    "val_miou": 0.8,
    "test_miou": 0.666,
@@ -119,8 +119,8 @@
   {
    "id": "e4_mobilenet_512",
    "name": {
-    "en": "U-Net with MobileNetV3, 512 px, dice loss",
-    "ca": "U-Net amb MobileNetV3, 512 px, pèrdua Dice"
+    "en": "MobileNetV3, 512 px, dice loss",
+    "ca": "MobileNetV3, 512 px, pèrdua Dice"
    },
    "val_miou": 0.802,
    "test_miou": 0.67,
@@ -136,8 +136,8 @@
   {
    "id": "e6_mobilenet_tuned",
    "name": {
-    "en": "U-Net with MobileNetV3, 256 px, dice loss, tuned settings",
-    "ca": "U-Net amb MobileNetV3, 256 px, pèrdua Dice, paràmetres ajustats"
+    "en": "MobileNetV3, dice loss, tuned",
+    "ca": "MobileNetV3, pèrdua Dice, ajustat"
    },
    "val_miou": 0.804,
    "test_miou": 0.665,
@@ -153,8 +153,8 @@
   {
    "id": "e5_segformer_finetuned",
    "name": {
-    "en": "SegFormer-B0, 256 px",
-    "ca": "SegFormer-B0, 256 px"
+    "en": "SegFormer-B0",
+    "ca": "SegFormer-B0"
    },
    "val_miou": 0.804,
    "test_miou": 0.671,
@@ -170,8 +170,8 @@
   {
    "id": "e2_resnet18_finetuned",
    "name": {
-    "en": "U-Net with ResNet-18, 256 px",
-    "ca": "U-Net amb ResNet-18, 256 px"
+    "en": "ResNet-18",
+    "ca": "ResNet-18"
    },
    "val_miou": 0.806,
    "test_miou": 0.663,
@@ -187,8 +187,8 @@
   {
    "id": "e2_mobilenet_finetuned",
    "name": {
-    "en": "U-Net with MobileNetV3, 256 px",
-    "ca": "U-Net amb MobileNetV3, 256 px"
+    "en": "MobileNetV3",
+    "ca": "MobileNetV3"
    },
    "val_miou": 0.808,
    "test_miou": 0.672,
@@ -204,8 +204,8 @@
   {
    "id": "e3_mobilenet_dice",
    "name": {
-    "en": "U-Net with MobileNetV3, 256 px, dice loss",
-    "ca": "U-Net amb MobileNetV3, 256 px, pèrdua Dice"
+    "en": "MobileNetV3, dice loss",
+    "ca": "MobileNetV3, pèrdua Dice"
    },
    "val_miou": 0.808,
    "test_miou": 0.676,
@@ -231,8 +231,8 @@
   },
   {
    "variant": {
-    "en": "weights in 8 bits (used here)",
-    "ca": "pesos en 8 bits (el que fem servir)"
+    "en": "weights in 8 bits*",
+    "ca": "pesos en 8 bits*"
    },
    "megabytes": 4.34,
    "test_miou": 0.672,

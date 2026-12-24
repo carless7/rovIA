@@ -1,7 +1,7 @@
 /**
  * Films a short tour of the built app, for the README and as a backup of the live demo.
  *   npm run build && node scripts/record.mjs <folder> <language> <photo>:<x>,<y>:<x>,<y> <photo>:<x>,<y> ...
- * Each photo is followed by the destinations to click, as fractions of its width and height.
+ * Each photo is followed by the destinations to click, as fractions of its width and height. #doubts opens a section.
  * Writes one PNG per change on screen and frames.json with the seconds at which each one appeared, and social.jpg, the
  * picture that other sites show next to a link (copy it to public/).
  * scripts/make_gif.py turns the folder into a GIF.
@@ -79,6 +79,20 @@ await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.9);
 await client.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
 await page.waitForTimeout(700);
 for (const [i, { id, goals }] of stops.entries()) {
+  if (id.startsWith("#")) {
+    const tab = await page.locator(`nav a[href="${id}"]`).boundingBox();
+    await page.mouse.move(tab.x + tab.width / 2, tab.y + tab.height / 2, { steps: 18 });
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(1800);
+    if (id !== "#fails") continue;
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 18 });
+    await page.mouse.down();
+    for (const x of [0.2, 0.8]) await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5, { steps: 45 });
+    await page.mouse.up();
+    await page.waitForTimeout(900);
+    continue;
+  }
   if (i) {
     const thumb = await page.locator(`[data-id="${id}"]`).boundingBox();
     await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2, { steps: 18 });
