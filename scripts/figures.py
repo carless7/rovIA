@@ -85,6 +85,10 @@ def dots(ax: plt.Axes, y: np.ndarray, values: list, intervals: list, colour: str
         label = None
 
 
+def config_of(row: dict) -> dict:
+    return read(RESULTS / "experiments" / f"{row['name']}.json")["config"]
+
+
 def label_of(row: dict) -> str:
     names = {
         "scratch": "Own encoder",
@@ -92,7 +96,7 @@ def label_of(row: dict) -> str:
         "resnet18": "ResNet-18",
         "segformer_b0": "SegFormer-B0",
     }
-    config = read(RESULTS / "experiments" / f"{row['name']}.json")["config"]
+    config = config_of(row)
     details = [f"{config['size']} px"]
     if config["model"] == "scratch" or config["no_pretrained"]:
         details.append("from scratch")
@@ -101,9 +105,7 @@ def label_of(row: dict) -> str:
     if config["loss"] != "ce":
         details.append(f"{config['loss']} loss")
     if config["rock_boost"]:
-        details.append("more rock photos")
-    if config["seed"]:
-        details.append(f"seed {config['seed']}")
+        details.append("tuned")
     return f"{names[config['model']]}, {', '.join(details)}"
 
 
@@ -168,7 +170,11 @@ def curves() -> plt.Figure:
 
 def models() -> plt.Figure:
     """Every model on validation, with intervals."""
-    rows = sorted(read(RESULTS / "validation.json"), key=lambda r: r["miou"])
+    rows = []
+    for row in sorted(read(RESULTS / "validation.json"), key=lambda r: r["miou"]):
+        config = config_of(row)
+        if config["fraction"] == 1 and not config["extra_overlap"] and not config["seed"]:
+            rows.append(row)
     baseline = read(RESULTS / "baselines.json")
     simple = [
         ("Always the most common class", baseline["majority"]["val"]["miou"]),
@@ -193,6 +199,31 @@ def models() -> plt.Figure:
         fig, "The best networks are practically tied", "mIoU on validation with 95% intervals. In blue, the chosen one"
     )
     fig.subplots_adjust(left=0.33, right=0.98, top=1 - 0.8 / fig.get_figheight(), bottom=0.35 / fig.get_figheight())
+    return fig
+
+
+def data_size() -> plt.Figure:
+    """The same network with part of the training photos."""
+    rows = {r["name"]: r for r in read(RESULTS / "validation.json")}
+    points = [rows[n] for n in ("e10_mobilenet_10pct", "e10_mobilenet_30pct", "e3_mobilenet_dice") if n in rows]
+    if len(points) < 3:
+        raise FileNotFoundError(2, "not trained yet", "e10_mobilenet_*")
+    x = [read(RESULTS / "experiments" / f"{r['name']}.json")["train_photos"] for r in points]
+    y = [r["miou"] for r in points]
+    fig, ax = plt.subplots(figsize=(7, 3.8))
+    for photos, row in zip(x, points, strict=True):
+        ax.plot([photos] * 2, row["miou_95"], color=ACCENT, lw=2, alpha=0.45, solid_capstyle="round")
+    ax.plot(x, y, color=ACCENT, lw=2, marker="o", ms=9, mec=SURFACE, mew=1.5)
+    for photos, value in zip(x, y, strict=True):
+        ax.annotate(f"{value:.3f}", (photos, value), xytext=(9, -14), textcoords="offset points")
+    ax.set_xscale("log")
+    ax.set_xticks(x, [f"{v:,}" for v in x])
+    ax.minorticks_off()
+    ax.set_xlim(x[0] * 0.85, x[-1] * 1.35)
+    ax.set_xlabel("Training photos", loc="left")
+    ax.grid(axis="y")
+    heading(fig, "What more photos bring", "mIoU on validation with 95% intervals. MobileNetV3, 256 px, 12 epochs")
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.8, bottom=0.14)
     return fig
 
 
@@ -304,7 +335,7 @@ def examples() -> plt.Figure:
     return fig
 
 
-FIGURES = (class_share, curves, models, by_class, doubt, routes, examples)
+FIGURES = (class_share, curves, models, data_size, by_class, doubt, routes, examples)
 
 
 def main() -> None:

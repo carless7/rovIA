@@ -10,3 +10,13 @@
 --name e3_mobilenet_dice --model mobilenet_v3_large --epochs 12 --loss dice
 # E6: the best settings of the search (scripts/search.py), now with all the photos and epochs
 --name e6_mobilenet_tuned --model mobilenet_v3_large --epochs 12 --loss dice --lr 3.918e-3 --encoder-lr 9.245e-5 --weight-decay 1.023e-2 --rock-boost 1
+# E4: more resolution, everything else as in the best 256 px run. Two batches of 8 are added up to keep batches of 16
+--name e4_mobilenet_512 --model mobilenet_v3_large --epochs 12 --loss dice --size 512 --batch 8 --accumulate 2
+# E9: how much does the score grow if training includes the places of the test?
+--name e9_mobilenet_overlap --model mobilenet_v3_large --epochs 12 --loss dice --extra-overlap
+# How much does the score change by chance alone?
+--name e3_mobilenet_dice_seed1 --model mobilenet_v3_large --epochs 12 --loss dice --seed 1
+--name e3_mobilenet_dice_seed2 --model mobilenet_v3_large --epochs 12 --loss dice --seed 2
+# How much do more photos help?
+--name e10_mobilenet_10pct --model mobilenet_v3_large --epochs 12 --loss dice --fraction 0.1
+--name e10_mobilenet_30pct --model mobilenet_v3_large --epochs 12 --loss dice --fraction 0.3

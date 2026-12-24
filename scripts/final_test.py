@@ -2,8 +2,9 @@
 
 Usage: python scripts/final_test.py
 
-results/selection.json must exist first: {"selected": "<run>", "reason": "...", "others": ["<run>", ...]}. The other
-runs are only scored to fill the comparison table; nothing is chosen here. The script refuses to run a second time.
+results/selection.json must exist first: {"selected": "<run>", "reason": "...", "others": ["<run>", ...],
+"leak": {"clean": "<run>", "leaky": "<run>"}}. The other runs are only scored to fill the comparison table; nothing is
+chosen here. The script refuses to run a second time.
 
 Writes results/test.json. The full results, photo by photo, stay in logs/test/<run>/<set>.json.
 """
@@ -15,9 +16,11 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 from rovia.evaluate import evaluate, load
-from rovia.uncertainty import difference
+from rovia.files import SPLITS
+from rovia.uncertainty import difference, iou
 
 SELECTION, OUT, FULL = Path("results/selection.json"), Path("results/test.json"), Path("logs/test")
 SETS = ("msl_min1", "msl_min2", "msl_min3", "mer_min1", "mer_min3")
@@ -41,6 +44,30 @@ def matrices(name: str, data: str) -> tuple[np.ndarray, list[str]]:
     return np.array([p["matrix"] for p in photos]).reshape(-1, 4, 4), [p["name"] for p in photos]
 
 
+def leak(clean: str, leaky: str) -> dict:
+    """The same network trained without and with the photos taken at the places of the test.
+
+    Only test photos that have such a neighbour can benefit, so only those are compared, and the rest are the control.
+    """
+    table = pd.read_csv(SPLITS, dtype={"site": str, "drive": str})
+    shared = set(map(tuple, table[table.split == "excluded"][["site", "drive"]].to_numpy()))
+    test = table[table.split == "test"]
+    exposed = {r.name for r in test.itertuples(index=False) if (r.site, r.drive) in shared}
+    (a, names), (b, _) = matrices(leaky, "msl_min1"), matrices(clean, "msl_min1")
+    result = {"clean": clean, "leaky": leaky}
+    for part, rows in (
+        ("exposed", [i for i, n in enumerate(names) if n in exposed]),
+        ("control", [i for i, n in enumerate(names) if n not in exposed]),
+    ):
+        result[part] = {
+            "photos": len(rows),
+            "clean": round(float(np.nanmean(iou(b[rows].sum(axis=0)))), 4),
+            "leaky": round(float(np.nanmean(iou(a[rows].sum(axis=0)))), 4),
+            "change": difference(a[rows], b[rows], [names[i] for i in rows]),
+        }
+    return result
+
+
 def main() -> None:
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     if OUT.exists():
@@ -57,6 +84,8 @@ def main() -> None:
         for data in COMPARED:
             (a, names), (b, _) = matrices(name, data), matrices(chosen, data)
             result["runs"][name][data]["minus_selected"] = difference(a, b, names)
+    if "leak" in selection:
+        result["leak"] = leak(**selection["leak"])
     OUT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
