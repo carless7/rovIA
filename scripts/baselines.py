@@ -118,8 +118,7 @@ def main() -> None:
     results["random_forest"]["importance"] = {
         FEATURES[i]: round(float(forest.feature_importances_[i]), 4) for i in order
     }
-    name = "baselines_expert" if args.expert_sets else "baselines"
-    out = Path("results") / f"{name}.json"
+    out = Path("results/baselines.json")
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
 

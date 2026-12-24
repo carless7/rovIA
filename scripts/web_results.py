@@ -49,13 +49,13 @@ def name_of(config: dict) -> dict:
 
 def main() -> None:
     test, validation = read("test.json"), {r["name"]: r for r in read("validation.json")}
-    simple, simple_test = read("baselines.json"), read("baselines_expert.json")
+    simple = read("baselines.json")
     models = []
     for key, name in (
         ("majority", ("Always the most common class", "Sempre la classe més comuna")),
         ("random_forest", ("Random forest", "Bosc aleatori (random forest)")),
     ):
-        score = simple_test[key]["msl_min1"]
+        score = simple[key]["msl_min1"]
         models.append(
             {
                 "id": key,

@@ -8,3 +8,5 @@
 # E3: how do we treat the rare classes?
 --name e3_mobilenet_weighted --model mobilenet_v3_large --epochs 12 --loss weighted
 --name e3_mobilenet_dice --model mobilenet_v3_large --epochs 12 --loss dice
+# E6: the best settings of the search (scripts/search.py), now with all the photos and epochs
+--name e6_mobilenet_tuned --model mobilenet_v3_large --epochs 12 --loss dice --lr 3.918e-3 --encoder-lr 9.245e-5 --weight-decay 1.023e-2 --rock-boost 1

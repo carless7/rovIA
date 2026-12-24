@@ -1,0 +1,207 @@
+{
+  "model": "mobilenet_v3_large",
+  "epochs": 5,
+  "fraction": 0.35,
+  "best": {
+    "val_miou": 0.756165623664856,
+    "loss": "dice",
+    "lr": 0.0039179935678898235,
+    "encoder_lr": 9.245038057526101e-05,
+    "weight_decay": 0.01022738992829031,
+    "rock_boost": 1.0
+  },
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 0.7482956647872925,
+      "params": {
+        "loss": "dice",
+        "lr": 0.001,
+        "encoder_lr": 0.0002,
+        "weight_decay": 0.01,
+        "rock_boost": 0.0
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 0.7510988116264343,
+      "params": {
+        "loss": "weighted",
+        "lr": 0.0013895881136279584,
+        "encoder_lr": 0.00017775791450038537,
+        "weight_decay": 0.008663279761354562,
+        "rock_boost": 3.0
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 0.7364528775215149,
+      "params": {
+        "loss": "weighted",
+        "lr": 0.0014831524428792699,
+        "encoder_lr": 0.0014632719714447666,
+        "weight_decay": 0.00016334587611069497,
+        "rock_boost": 3.0
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "value": 0.7511407732963562,
+      "params": {
+        "loss": "dice",
+        "lr": 0.002841660216461454,
+        "encoder_lr": 0.00020836151056871822,
+        "weight_decay": 0.02195773446539457,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 4,
+      "state": "PRUNED",
+      "value": 0.7133621573448181,
+      "params": {
+        "loss": "ce",
+        "lr": 0.0006314925023333086,
+        "encoder_lr": 0.0007749128246041367,
+        "weight_decay": 0.0023358825194833557,
+        "rock_boost": 3.0
+      }
+    },
+    {
+      "number": 5,
+      "state": "PRUNED",
+      "value": 0.7221021056175232,
+      "params": {
+        "loss": "dice",
+        "lr": 0.002042690337850532,
+        "encoder_lr": 0.00013577845325279104,
+        "weight_decay": 0.0020468963963126683,
+        "rock_boost": 0.0
+      }
+    },
+    {
+      "number": 6,
+      "state": "PRUNED",
+      "value": 0.6659417748451233,
+      "params": {
+        "loss": "dice",
+        "lr": 0.0003043360289832299,
+        "encoder_lr": 3.5815178444155714e-05,
+        "weight_decay": 0.008240547800400374,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 7,
+      "state": "COMPLETE",
+      "value": 0.756165623664856,
+      "params": {
+        "loss": "dice",
+        "lr": 0.0039179935678898235,
+        "encoder_lr": 9.245038057526101e-05,
+        "weight_decay": 0.01022738992829031,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 8,
+      "state": "COMPLETE",
+      "value": 0.7532638907432556,
+      "params": {
+        "loss": "dice",
+        "lr": 0.004373347407011932,
+        "encoder_lr": 0.0002859489922989932,
+        "weight_decay": 0.00018602813774963847,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 9,
+      "state": "PRUNED",
+      "value": 0.6571820974349976,
+      "params": {
+        "loss": "dice",
+        "lr": 0.0009349846266150933,
+        "encoder_lr": 3.635656535310588e-05,
+        "weight_decay": 0.00023278595824017078,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 10,
+      "state": "COMPLETE",
+      "value": 0.7525845170021057,
+      "params": {
+        "loss": "dice",
+        "lr": 0.0003375345169147458,
+        "encoder_lr": 0.0001698943640983133,
+        "weight_decay": 0.0008936193690304819,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 11,
+      "state": "PRUNED",
+      "value": 0.6722236275672913,
+      "params": {
+        "loss": "dice",
+        "lr": 0.004030746772190951,
+        "encoder_lr": 8.223894875741646e-05,
+        "weight_decay": 0.00038763280080751937,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 12,
+      "state": "COMPLETE",
+      "value": 0.751923143863678,
+      "params": {
+        "loss": "dice",
+        "lr": 0.00469752051471985,
+        "encoder_lr": 0.0005221843348944766,
+        "weight_decay": 0.0014791204833715715,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 13,
+      "state": "PRUNED",
+      "value": 0.7318806648254395,
+      "params": {
+        "loss": "dice",
+        "lr": 0.001163173542262465,
+        "encoder_lr": 0.0007656243381871199,
+        "weight_decay": 0.0006166206524348604,
+        "rock_boost": 1.0
+      }
+    },
+    {
+      "number": 14,
+      "state": "PRUNED",
+      "value": 0.6816046237945557,
+      "params": {
+        "loss": "dice",
+        "lr": 0.003795134574660769,
+        "encoder_lr": 9.135363417389492e-05,
+        "weight_decay": 0.08888776477815766,
+        "rock_boost": 0.0
+      }
+    },
+    {
+      "number": 15,
+      "state": "PRUNED",
+      "value": 0.7404698133468628,
+      "params": {
+        "loss": "dice",
+        "lr": 0.0023161237115324734,
+        "encoder_lr": 0.0006449107958870973,
+        "weight_decay": 0.0002898241160532785,
+        "rock_boost": 1.0
+      }
+    }
+  ]
+}
