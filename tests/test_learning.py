@@ -61,7 +61,7 @@ def test_loss_ignores_unlabelled_pixels(kind):
     target = torch.randint(0, 4, (1, 8, 8), dtype=torch.uint8)
     target[0, 0] = 255
     changed = logits.clone()
-    changed[:, :TERRAIN, 0] += torch.randn(TERRAIN, 8) * 10
+    changed[:, :, 0] += torch.randn(CHANNELS, 8) * 10
     assert segmentation_loss(logits, target, kind) == pytest.approx(segmentation_loss(changed, target, kind).item())
     empty = torch.full_like(target, 255)
     assert torch.isfinite(segmentation_loss(logits, empty, kind))
@@ -108,3 +108,15 @@ def test_a_small_model_can_learn():
         loss.backward()
         optimizer.step()
     assert loss.item() < first * 0.35
+
+
+def test_augmentation_grid_keeps_full_precision():
+    # Half precision moved the sampling points by up to a pixel at 512 x 512.
+    images = torch.linspace(0, 1, 512).view(1, 1, 1, 512).repeat(2, 1, 512, 1)
+    target = torch.zeros(2, 512, 512, dtype=torch.uint8)
+    torch.manual_seed(1)
+    expected, _ = augment(images, target)
+    torch.manual_seed(1)
+    with torch.autocast("cpu", torch.bfloat16):
+        actual, _ = augment(images, target)
+    assert torch.allclose(expected, actual, atol=1e-4)

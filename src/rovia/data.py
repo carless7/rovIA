@@ -44,7 +44,8 @@ class CachedTerrain(Dataset):
 
 def resize(images: torch.Tensor, targets: torch.Tensor, size: int) -> tuple[torch.Tensor, torch.Tensor]:
     """Float images between 0 and 1 and byte targets, both at the requested size."""
-    images = images.float() / 255
+    if images.dtype == torch.uint8:
+        images = images.float() / 255
     if images.shape[-1] != size:
         images = F.interpolate(images, size=(size, size), mode="area")
         targets = F.interpolate(targets[:, None].float(), size=(size, size), mode="nearest")[:, 0].byte()
@@ -65,11 +66,14 @@ def augment(images: torch.Tensor, targets: torch.Tensor) -> tuple[torch.Tensor, 
     theta[:, 1, 0], theta[:, 1, 1] = flip * zoom * tilt.sin(), zoom * tilt.cos()
     theta[:, 0, 2] = uniform(-1, 1) * (1 - zoom)
     theta[:, 1, 2] = uniform(-1, 1) * (1 - zoom)
-    grid = F.affine_grid(theta, list(images.shape), align_corners=False)
-    images = F.grid_sample(images, grid, mode="bilinear", padding_mode="reflection", align_corners=False)
+    # Under autocast the grid would be computed in half precision, off by up to a pixel at 512 x 512.
+    with torch.autocast(device.type, enabled=False):
+        grid = F.affine_grid(theta, list(images.shape), align_corners=False)
+        images = F.grid_sample(images, grid, mode="bilinear", padding_mode="reflection", align_corners=False)
     # Shift by one so that everything sampled outside the frame becomes 0, which then turns into "no label".
     shifted = (targets.float() + 1)[:, None]
-    moved = F.grid_sample(shifted, grid, mode="nearest", padding_mode="zeros", align_corners=False)[:, 0]
+    with torch.autocast(device.type, enabled=False):
+        moved = F.grid_sample(shifted, grid, mode="nearest", padding_mode="zeros", align_corners=False)[:, 0]
     targets = torch.where(moved == 0, 255.0, moved - 1).byte()
 
     shape = (n, 1, 1, 1)

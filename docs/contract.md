@@ -7,10 +7,10 @@ this contract holds. All paths are relative to `web/public/`.
 
 | Value | Meaning | Colour |
 |---|---|---|
-| 0 | soil | `#C98B5E` |
-| 1 | bedrock | `#7FA7C9` |
-| 2 | sand | `#F2C14E` |
-| 3 | big rock | `#D1495B` |
+| 0 | soil | `#00A888` |
+| 1 | bedrock | `#3D6FE0` |
+| 2 | sand | `#E9A100` |
+| 3 | big rock | `#A3195B` |
 | 4 | out of range: sky, the rover itself, or ground further than 30 m | none, dimmed |
 | 255 | no label (only in human labels) | none |
 

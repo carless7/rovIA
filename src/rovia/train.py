@@ -27,8 +27,8 @@ from .models import ENCODERS, TERRAIN, Segmenter
 
 EVAL_SIZE = 512
 LOSSES = ("ce", "weighted", "dice")
-# Share of each terrain class among the labelled training pixels, measured by scripts/build_cache.py.
-FREQUENCY = (0.3755, 0.5032, 0.1120, 0.0092)
+# Share of each terrain class among the labelled training pixels, measured by scripts/make_split.py.
+FREQUENCY = (0.3764, 0.5023, 0.1120, 0.0093)
 
 
 def soft_dice(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
@@ -57,8 +57,13 @@ def segmentation_loss(logits: torch.Tensor, target: torch.Tensor, kind: str = "c
         loss = logits.sum() * 0
     if kind == "dice":
         loss = loss + soft_dice(logits[:, :TERRAIN], target)
-    out = F.binary_cross_entropy_with_logits(logits[:, TERRAIN], (target == TERRAIN).float())
-    return loss + 0.3 * out
+    # Many photos show sky but have no range mask, so a pixel without a label may well be out of range: only
+    # pixels known to be terrain, or known to be out of range, teach this channel.
+    known = target != 255
+    if known.any():
+        out = F.binary_cross_entropy_with_logits(logits[:, TERRAIN][known], (target[known] == TERRAIN).float())
+        loss = loss + 0.3 * out
+    return loss
 
 
 class LitSegmenter(L.LightningModule):
@@ -90,7 +95,8 @@ class LitSegmenter(L.LightningModule):
             self.model.net.encoder.eval()  # otherwise batch norm statistics would still drift
 
     def training_step(self, batch, _):
-        images, targets = augment(*resize(*batch, self.hparams.size))
+        # Moved at full resolution and shrunk afterwards, so that zooming in does not blur the training photos.
+        images, targets = resize(*augment(*resize(*batch, EVAL_SIZE)), self.hparams.size)
         loss = segmentation_loss(self(images), targets, self.hparams.loss)
         self.log("train_loss", loss, on_step=False, on_epoch=True, batch_size=len(images))
         return loss
@@ -105,7 +111,8 @@ class LitSegmenter(L.LightningModule):
         logits = F.interpolate(logits.float(), size=(EVAL_SIZE, EVAL_SIZE), mode="bilinear", align_corners=False)
         terrain = torch.where(targets < TERRAIN, targets, 255)
         self.matrix += confusion(logits[:, :TERRAIN].argmax(dim=1), terrain, TERRAIN)
-        self.out_matrix += confusion((logits[:, TERRAIN] > 0).long(), (targets == TERRAIN).byte(), 2)
+        out = torch.where(targets == 255, 255, (targets == TERRAIN).byte())
+        self.out_matrix += confusion((logits[:, TERRAIN] > 0).long(), out, 2)
 
     def on_validation_epoch_start(self) -> None:
         self.matrix.zero_()
@@ -241,7 +248,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--accumulate", type=int, default=1)
     p.add_argument("--epochs", type=int, default=12)
-    p.add_argument("--patience", type=int, default=6)
+    p.add_argument("--patience", type=int, default=99, help="off by default: the schedule needs its last epochs")
     p.add_argument("--loss", choices=LOSSES, default="ce")
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--encoder-lr", type=float, default=2e-4)

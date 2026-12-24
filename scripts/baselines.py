@@ -80,13 +80,19 @@ def main() -> None:
         labels = cells(target)
         known = np.flatnonzero(labels < TERRAIN)
         if len(known):
-            pick = rng.choice(known, min(200, len(known)), replace=False)
+            pick = rng.choice(known, min(80, len(known)), replace=False)
             x.append(features(image)[pick])
             y.append(labels[pick])
     x, y = np.concatenate(x), np.concatenate(y)
     print(f"{len(y)} training cells, {time.time() - start:.0f}s", flush=True)
     forest = RandomForestClassifier(
-        120, min_samples_leaf=5, max_samples=0.5, class_weight="balanced_subsample", n_jobs=args.jobs, random_state=0
+        80,
+        min_samples_leaf=10,
+        max_depth=18,
+        max_samples=0.5,
+        class_weight="balanced_subsample",
+        n_jobs=args.jobs,
+        random_state=0,
     ).fit(x, y)
     print(f"forest trained, {time.time() - start:.0f}s", flush=True)
     common = int(np.bincount(y).argmax())
