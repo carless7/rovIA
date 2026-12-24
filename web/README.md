@@ -34,11 +34,18 @@ npm run e2e      # drives the build in the installed Edge or Chrome, with dev-da
 
 ## Publishing
 
-`cloudflare.config.ts` describes a Worker of its own that only serves `dist`. Nothing has been published yet. The
-Cloudflare CLI needs Node 22.19 or newer.
+The page is at [rovia.carles.sh](https://rovia.carles.sh). `cloudflare.config.ts` describes a Worker of its own that only
+serves `dist`. Cloudflare is connected to this repository: **every push to `main` is built and published**. Its settings
+are in the dashboard, in the Worker `rovia`, under Settings > Build:
+
+| Setting | Value |
+|---|---|
+| Root directory | `/web` |
+| Build command | `npm run build` |
+| Deploy command | `npx cf deploy ./dist` |
+
+The Cloudflare CLI needs Node 22.19 or newer. This checks everything on your computer, without an account:
 
 ```sh
-npx cf deploy ./dist --dry-run   # checks everything, needs no account
-npx cf auth login
-npm run deploy                   # creates the Worker and its domain
+npm run build && npx cf deploy ./dist --dry-run
 ```

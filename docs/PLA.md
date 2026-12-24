@@ -127,7 +127,7 @@ L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 
 - [x] Comparar mida, latència i mIoU: 32 bits, pesos en 8 bits i tot en 8 bits. Publiquem la segona (4,3 MB)
 - [x] Web definitiva (secció 8), provada en local
-- [ ] Subdomini `rovia.carles.sh`: la configuració està feta, i falta decidir junts quan es publica
+- [x] Subdomini [`rovia.carles.sh`](https://rovia.carles.sh), publicat el 24 de desembre. Cada canvi a `main` es publica sol
 - [ ] Provar la web en un mòbil i en un altre portàtil
 
 **Fet quan** la web funciona en un mòbil i en un portàtil que no siguin els teus.
@@ -191,7 +191,7 @@ Tot s'executa al navegador de qui visita la web, sense servidor: pàgina estàti
 
 ### Allotjament
 
-**Un Worker de Cloudflare només per a rovIA**, que serveix fitxers estàtics a `rovia.carles.sh` i no toca la web de `carles.sh`. Cloudflare recomana Workers en comptes de Pages per als projectes nous. Permet configurar les capçaleres que calen perquè el model faci servir diversos nuclis, i [cada fitxer pot fer 25 MiB com a màxim](https://developers.cloudflare.com/workers/platform/limits/). La configuració és a `web/cloudflare.config.ts`. **Encara no s'ha publicat res.**
+**Un Worker de Cloudflare només per a rovIA**, que serveix fitxers estàtics a `rovia.carles.sh` i no toca la web de `carles.sh`. Cloudflare recomana Workers en comptes de Pages per als projectes nous. Permet configurar les capçaleres que calen perquè el model faci servir diversos nuclis, i [cada fitxer pot fer 25 MiB com a màxim](https://developers.cloudflare.com/workers/platform/limits/). La configuració és a `web/cloudflare.config.ts`. **Publicada el 24 de desembre**, i connectada a GitHub: cada canvi a `main` es publica sol.
 
 ### Pantalles
 
@@ -277,4 +277,4 @@ Portarem un vídeo de la demo per si falla la connexió.
 | Web estàtica amb el model al navegador | Decidit |
 | Idiomes de la web: anglès i català | Decidit |
 | Llicència del codi: MIT | Decidit |
-| Worker de Cloudflare a `rovia.carles.sh` | Preparat; falta decidir quan es publica |
+| Worker de Cloudflare a `rovia.carles.sh` | Publicat el 24 de desembre |
