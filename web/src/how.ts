@@ -92,13 +92,14 @@ export function renderResults(results: Results | null, untrained: boolean): void
   if (deployment.length) {
     nodes.push(
       h("h3", {}, t("how.deployment")),
-      h("p", {}, `${t("how.deploymentText")} ${t("how.used")}`),
+      h("p", { class: "deployment-text" }, t("how.deploymentText")),
       table([
         { title: t("how.variant"), cells: deployment.map((d) => pick(d.variant)) },
         { title: t("how.size"), cells: deployment.map((d) => cell(d.megabytes, 1)), numeric: true },
         { title: t("how.testMiou"), cells: deployment.map((d) => cell(d.test_miou, 3)), numeric: true },
         { title: t("how.time"), cells: deployment.map((d) => cell(d.cpu_ms, 0)), numeric: true },
       ]),
+      h("p", { class: "small" }, `* ${t("how.used")}`),
     );
   }
   box.replaceChildren(...nodes);

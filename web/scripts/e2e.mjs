@@ -202,7 +202,8 @@ const tests = {
   },
 
   async "has five sections, and none of them scrolls beside the photo"() {
-    for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
+    const tall = [];
+    for (const [width, height] of [[820, 674], [1008, 842], [1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
       const page = await open({ viewport: { width, height } });
       await ready(page);
       for (const lang of ["ca", "en"]) {
@@ -216,11 +217,12 @@ const tests = {
               return Math.max(0, node.scrollHeight - node.clientHeight);
             }),
           );
-          assert.deepEqual(extra, [0, 0, 0], `${name} at ${width} x ${height} in ${lang}`);
+          if (extra.some(Boolean)) tall.push(`${name} at ${width} x ${height} in ${lang}: ${extra}`);
         }
       }
       await page.context().close();
     }
+    assert.deepEqual(tall, []);
   },
 
   async "keeps the photo from one section to the next, and the back button works"() {

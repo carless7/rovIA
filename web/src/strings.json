@@ -196,7 +196,7 @@
   "how.valMiou": { "en": "Validation mIoU", "ca": "mIoU de validació" },
   "how.testMiou": { "en": "Test mIoU", "ca": "mIoU de prova" },
   "how.parameters": { "en": "Parameters (millions)", "ca": "Paràmetres (milions)" },
-  "how.used": { "en": "This page uses the one with an asterisk.", "ca": "Aquesta pàgina fa servir el de l'asterisc." },
+  "how.used": { "en": "The one this page uses.", "ca": "El que fa servir aquesta pàgina." },
   "how.selected": { "en": "used on this page", "ca": "el d'aquesta pàgina" },
   "how.rockText": {
     "en": "The test scores are lower mostly because of big rock. It is only {share}% of the test, and the network takes some cliffs for it that the experts call bedrock. Without that class, the mean of our model is {val} in validation and {test} in the test.",
