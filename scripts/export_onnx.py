@@ -22,8 +22,9 @@ from onnxruntime.quantization.shape_inference import quant_pre_process
 from torch import nn
 from torch.nn import functional as F
 
-from rovia.data import CachedTerrain
-from rovia.evaluate import load
+from rovia.data import MarsData
+from rovia.evaluate import SETS, dataset, load
+from rovia.metrics import confusion, scores
 from rovia.train import LitSegmenter
 
 SIZE = 512
@@ -33,6 +34,8 @@ class Exportable(nn.Module):
     def __init__(self, module: LitSegmenter) -> None:
         super().__init__()
         self.model = module.model
+        if SIZE % module.hparams.size:
+            raise ValueError(f"the working size must divide {SIZE}")
         self.factor = SIZE // module.hparams.size
 
     def forward(self, image: torch.Tensor) -> torch.Tensor:
@@ -51,8 +54,10 @@ def session(path: Path, threads: int = 4) -> ort.InferenceSession:
 
 
 def photos(count: int, seed: int = 0) -> np.ndarray:
-    """Training photos: the test must not influence the quantisation."""
-    data = CachedTerrain("msl_train")
+    """Training photos: neither validation nor test may influence the quantisation."""
+    data = MarsData()
+    data.setup()
+    data = data.train_set
     rows = np.random.default_rng(seed).choice(len(data), count, replace=False)
     return np.stack([data[int(i)][0].numpy() for i in rows]).astype(np.float32) / 255
 
@@ -67,6 +72,20 @@ class Reader(CalibrationDataReader):
 
 def classes(logits: np.ndarray) -> np.ndarray:
     return np.where(logits[:, 4] > 0, 4, logits[:, :4].argmax(axis=1))
+
+
+def miou(path: Path, name: str, limit: int) -> dict:
+    """Score the exported file itself, with ONNX Runtime."""
+    run, data = session(path, threads=6), dataset(name)
+    rows = np.arange(len(data)) if not limit else np.random.default_rng(0).permutation(len(data))[:limit]
+    total = torch.zeros(4, 4, dtype=torch.long)
+    for i in rows:
+        image, target = data[int(i)]
+        logits = run.run(None, {"image": image[None].numpy().astype(np.float32) / 255})[0]
+        guess = torch.from_numpy(logits[0, :4].argmax(axis=0))
+        total += confusion(guess, torch.where(target < 4, target, 255), 4)
+    result = scores(total)
+    return {"photos": len(rows), "miou": round(result["miou"], 4), "iou": [round(v, 4) for v in result["iou"]]}
 
 
 def measure(path: Path, images: np.ndarray, reference: np.ndarray) -> dict:
@@ -94,6 +113,8 @@ def main() -> None:
     p.add_argument("--size", type=int, default=256, help="working size, only with --untrained")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--no-int8", action="store_true")
+    p.add_argument("--score", choices=SETS, nargs="*", default=[], help="also compute the mIoU on these sets")
+    p.add_argument("--score-limit", type=int, default=0)
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -136,7 +157,9 @@ def main() -> None:
         prepared.unlink()
         results.append(measure(small, images, classes(expected)))
     for result in results:
-        print(json.dumps(result))
+        for name in args.score:
+            result[name] = miou(args.out / result["file"], name, args.score_limit)
+        print(json.dumps(result), flush=True)
     (args.out / "export.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

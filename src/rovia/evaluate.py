@@ -25,13 +25,16 @@ from .files import SPLITS
 from .metrics import Reliability, confusion, scores
 from .models import TERRAIN, decode
 from .planner import (
+    BIG_ROCK,
     GRID,
+    SAND,
     Camera,
     PlannerConfig,
+    Route,
     cost_grid,
-    default_start,
     estimate_horizon,
     hazard_on_route,
+    nearest_free,
     plan,
     straight_line,
 )
@@ -87,57 +90,73 @@ def predict(
         yield torch.cat([terrain, out], dim=1), targets
 
 
-def route_check(
-    prediction: np.ndarray, confidence: np.ndarray, target: np.ndarray, rng: np.random.Generator, goals: int = 4
-) -> list[dict]:
-    """Plan on the prediction, then look at the experts' labels to see what each route really crosses."""
-    camera = Camera(EVAL_SIZE, estimate_horizon(prediction))
-    cost = cost_grid(prediction, camera, PlannerConfig(), confidence)
-    start = default_start(cost)
-    if start is None:
-        return []
+def route_requests(
+    target: np.ndarray, seed: int, goals: int = 4
+) -> tuple[tuple[int, int], list[tuple[int, int]]] | None:
+    """Start and goals on ground that the experts call safe. They depend only on the labels, never on the model."""
     step = EVAL_SIZE // GRID
-    labelled = (target.reshape(GRID, step, GRID, step) < TERRAIN).mean(axis=(1, 3)) > 0.5
-    # Goals sit on safe ground according to the experts, far enough for the route to mean something.
-    safe = labelled & (np.isin(target, (2, 3)).reshape(GRID, step, GRID, step).sum(axis=(1, 3)) == 0)
+    blocks = target.reshape(GRID, step, GRID, step)
+    labelled = (blocks < TERRAIN).mean(axis=(1, 3)) > 0.5
+    safe = labelled & ~np.isin(blocks, (SAND, BIG_ROCK)).any(axis=(1, 3))
+    start = nearest_free(np.where(safe, 1.0, np.inf), GRID - 1, GRID // 2, GRID)
+    if start is None:
+        return None
     rows, cols = np.nonzero(safe)
     far = np.hypot(rows - start[0], cols - start[1]) > GRID / 3
     candidates = np.stack([rows[far], cols[far]], axis=1)
     if not len(candidates):
+        return None
+    chosen = np.random.default_rng(seed).choice(len(candidates), size=min(goals, len(candidates)), replace=False)
+    return start, [(int(candidates[i][0]), int(candidates[i][1])) for i in chosen]
+
+
+def route_check(prediction: np.ndarray, confidence: np.ndarray, target: np.ndarray, seed: int) -> list[dict]:
+    """Plan on the prediction, then look at the experts' labels to see what each route really crosses."""
+    requests = route_requests(target, seed)
+    if requests is None:
         return []
+    start, goals = requests
+    camera = Camera(EVAL_SIZE, estimate_horizon(prediction))
+    cost = cost_grid(prediction, camera, PlannerConfig(), confidence)
+    free = nearest_free(cost, *start, 3)
     results = []
-    for index in rng.choice(len(candidates), size=min(goals, len(candidates)), replace=False):
-        goal = (int(candidates[index][0]), int(candidates[index][1]))
-        route = plan(cost, camera, goal, start)
-        direct = hazard_on_route(straight_line(start, goal), target)
-        found = hazard_on_route(route.cells, target) if route.status == "ok" else None
-        results.append({"status": route.status, "length_m": route.length_m, "route": found, "straight": direct})
+    for goal in goals:
+        route = plan(cost, camera, goal, free) if free else Route("no_start")
+        results.append(
+            {
+                "status": route.status,
+                "route": hazard_on_route(route.cells, target) if route.status == "ok" else None,
+                "straight": hazard_on_route(straight_line(start, goal), target),
+            }
+        )
     return results
 
 
 def summarise_routes(routes: list[dict]) -> dict:
-    """Share of routes that touch sand or rock at least once, only where the experts labelled the ground."""
-    done = [r for r in routes if r["status"] == "ok" and r["route"]["labelled_cells"] >= 10]
+    """How often a route touches sand or rock, according to the experts.
 
-    def unsafe(kind: str, hazard: str) -> float:
-        return float(np.mean([r[kind][hazard] > 0 for r in done])) if done else float("nan")
+    A route that is not found counts as a failure, so a model cannot look safe by blocking everything. Cells without
+    labels are not counted, so the labelled share is reported next to the result.
+    """
 
-    # The interesting cases: going straight would have crossed sand or rock.
-    risky = [r for r in done if r["straight"]["sand"] + r["straight"]["big rock"] > 0]
+    def clean(crossed: dict | None) -> bool:
+        return crossed is not None and crossed["sand"] == 0 and crossed["big rock"] == 0
+
+    def share(values: list) -> float | None:
+        return round(float(np.mean(values)), 4) if values else None
+
+    found = [r for r in routes if r["route"]]
+    risky = [r for r in routes if not clean(r["straight"])]
     return {
         "requested": len(routes),
-        "found": sum(r["status"] == "ok" for r in routes),
-        "scored": len(done),
-        "straight_touches_sand": unsafe("straight", "sand"),
-        "route_touches_sand": unsafe("route", "sand"),
-        "straight_touches_rock": unsafe("straight", "big rock"),
-        "route_touches_rock": unsafe("route", "big rock"),
-        "risky": len(risky),
-        "risky_solved": (
-            float(np.mean([r["route"]["sand"] + r["route"]["big rock"] == 0 for r in risky])) if risky else None
-        ),
-        "sand_share_straight": float(np.mean([r["straight"]["sand"] for r in done])) if done else None,
-        "sand_share_route": float(np.mean([r["route"]["sand"] for r in done])) if done else None,
+        "found": len(found),
+        "clean_straight": share([clean(r["straight"]) for r in routes]),
+        "clean_route": share([clean(r["route"]) for r in routes]),
+        "risky": len(risky),  # going straight would have crossed sand or rock
+        "risky_solved": share([clean(r["route"]) for r in risky]),
+        "sand_share_straight": share([r["straight"]["sand"] for r in found]),
+        "sand_share_route": share([r["route"]["sand"] for r in found]),
+        "labelled_share": share([r["route"]["labelled_cells"] / r["route"]["cells"] for r in found]),
     }
 
 
@@ -145,7 +164,8 @@ def evaluate(modules: list[LitSegmenter], name: str, routes: bool = False, flip:
     data = dataset(name)
     total = torch.zeros(TERRAIN, TERRAIN, dtype=torch.long)
     reliability, photos, found = Reliability(), [], []
-    rng, i = np.random.default_rng(0), 0
+    hidden = torch.zeros(TERRAIN, dtype=torch.long)  # labelled terrain that the app would show as out of range
+    i = 0
     for logits, targets in predict(modules, data, flip=flip):
         terrain = torch.where(targets < TERRAIN, targets, 255)
         confidence, guess = logits[:, :TERRAIN].softmax(dim=1).max(dim=1)
@@ -154,6 +174,8 @@ def evaluate(modules: list[LitSegmenter], name: str, routes: bool = False, flip:
         for k in range(len(targets)):
             matrix = confusion(guess[k], terrain[k], TERRAIN).cpu()
             total += matrix
+            covered = terrain[k][(classes[k] == TERRAIN) & (terrain[k] != 255)]
+            hidden += torch.bincount(covered.long(), minlength=TERRAIN).cpu()
             one = scores(matrix)
             photos.append(
                 {
@@ -167,10 +189,11 @@ def evaluate(modules: list[LitSegmenter], name: str, routes: bool = False, flip:
             )
             if routes:
                 found += route_check(
-                    classes[k].byte().cpu().numpy(), doubt[k].cpu().numpy(), terrain[k].byte().cpu().numpy(), rng
+                    classes[k].byte().cpu().numpy(), doubt[k].cpu().numpy(), terrain[k].byte().cpu().numpy(), i
                 )
             i += 1
     result = {"set": name, "photos": len(data), **scores(total), "matrix": total.tolist()}
+    result["shown_as_out"] = [round(float(h / max(t, 1)), 4) for h, t in zip(hidden, total.sum(dim=1), strict=True)]
     result["reliability"] = reliability.result()
     if routes:
         result["routes"] = summarise_routes(found)
@@ -191,7 +214,7 @@ def main() -> None:
     modules = [load(c) for c in args.checkpoint]
     for name in args.set:
         result = evaluate(modules, name, args.routes, args.flip)
-        short = {k: result[k] for k in ("set", "photos", "accuracy", "miou", "iou", "pixels")}
+        short = {k: result[k] for k in ("set", "photos", "accuracy", "miou", "iou", "pixels", "shown_as_out")}
         print(
             json.dumps(
                 {
