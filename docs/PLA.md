@@ -88,7 +88,7 @@ L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 - [x] Baixar totes les etiquetes i unes 300 fotos de llocs variats
 - [x] Comprovar que foto, etiqueta i màscares encaixen
 - [x] Mesurar els píxels de cada classe i els que no tenen etiqueta
-- [x] Fixar la partició en un fitxer del repositori: test oficial intacte, validació per llocs sencers i sense les 466 fotos solapades
+- [x] Fixar la partició en un fitxer del repositori: test oficial intacte, validació per llocs sencers i sense les 466 fotos solapades ni 28 més de gairebé al mateix lloc
 - [x] Test automàtic que falli si una parada surt a dues particions
 - [x] Posar a la web fotos reals amb l'etiqueta humana
 
@@ -98,7 +98,7 @@ L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 
 - [x] Baseline trivial: tot és sòl
 - [x] Baseline clàssica: Random Forest amb brillantor, textura i alçada a la imatge
-- [ ] Rutina de la sessió 2: pèrdua inicial, sobreajustar un lot, rang de *learning rate*
+- [x] Rutina de la sessió 2: pèrdua inicial, sobreajustar un lot, rang de *learning rate* (`results/sanity.json`)
 - [x] U-Net petita a baixa resolució amb la mostra
 
 **Fet quan** la U-Net supera les dues baselines a la validació.
@@ -108,34 +108,36 @@ L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 - [x] Reduir les fotos un sol cop i desar-les, per no repetir la descàrrega a cada sessió
 - [x] Notebook prim: només crida el codi de `src/rovia`
 - [x] Desar checkpoints a Drive, perquè Colab pot tallar la sessió
-- [ ] Experiments de la secció 6
+- [x] Experiments E1 a E6 de la secció 6. E7 i E8 eren extres i no s'han fet
 
 **Fet quan** hi ha un model triat amb la validació i una taula de resultats.
 
 ### Fase 5. Avaluació i errors
 
-- [ ] Test d'experts, un sol cop, amb la partició neta
-- [ ] Extra: tornar a entrenar amb les 466 fotos solapades i mesurar quant infla el resultat
-- [ ] Spirit i Opportunity: quant baixa en canviar de rover?
-- [ ] Pitjors casos i confusions, sobretot sorra amb sòl i roques petites
-- [ ] Incertesa: quan la xarxa dubta, s'equivoca més?
-- [ ] Qualitat de les rutes (secció 7)
+- [x] Test d'experts, un sol cop, amb la partició neta
+- [x] Extra: tornar a entrenar amb les fotos solapades. Infla 0,008, menys que l'atzar de repetir l'entrenament
+- [x] Spirit i Opportunity: quant baixa en canviar de rover? La mitjana no baixa (0,680 contra 0,676)
+- [x] Pitjors casos i confusions. La pitjor és roca gran amb roca mare
+- [x] Incertesa: quan la xarxa dubta, s'equivoca més. Però també s'equivoca sense dubtar
+- [x] Qualitat de les rutes (secció 7), amb la mesura corregida a `results/routes.json`
 
 **Fet quan** podem dir en quines situacions no ens n'hem de refiar, amb exemples.
 
 ### Fase 6. Compressió i publicació
 
-- [ ] Comparar mida, latència i mIoU: original, 16 bits i 8 bits
-- [ ] Web definitiva (secció 8)
-- [ ] Subdomini `rovia.carles.sh`
+- [x] Comparar mida, latència i mIoU: 32 bits, pesos en 8 bits i tot en 8 bits. Publiquem la segona (4,3 MB)
+- [x] Web definitiva (secció 8), provada en local
+- [ ] Subdomini `rovia.carles.sh`: la configuració està feta, i falta decidir junts quan es publica
+- [ ] Provar la web en un mòbil i en un altre portàtil
 
 **Fet quan** la web funciona en un mòbil i en un portàtil que no siguin els teus.
 
 ### Fase 7. Presentació i portafoli
 
-- [ ] Diapositives, assaig i vídeo de seguretat
-- [ ] README amb GIF, resultats i com reproduir-ho
-- [ ] Fitxa del model: dades, límits i usos no recomanats
+- [x] Diapositives amb notes (`docs/presentacio.pptx`) i demo gravada (`docs/demo.gif`)
+- [ ] Assaig cronometrat
+- [x] README amb GIF, resultats i com reproduir-ho
+- [x] Fitxa del model (`docs/model-card.md`): dades, límits i usos no recomanats
 
 **Fet quan** has assajat la presentació sencera dins del temps.
 
@@ -175,7 +177,7 @@ Regles:
 - Versió 1: el cost augmenta amb l'alçada a la imatge.
 - Versió 2, si hi ha temps: projectar el terreny a vista d'ocell suposant que és pla.
 
-**Com sabem si és bo.** Planifiquem amb la màscara de la xarxa i mirem, sobre l'etiqueta dels experts, quantes rutes trepitgen sorra o roca. Ho comparem amb anar en línia recta. Aquesta mètrica parla de la decisió, i no només dels píxels.
+**Com sabem si és bo.** Planifiquem amb la màscara de la xarxa i mirem, sobre l'etiqueta dels experts, quantes rutes trepitgen sorra o roca. Ho comparem amb anar en línia recta. Aquesta mètrica parla de la decisió, i no només dels píxels. Només compten els viatges en què anar recte és perillós i l'etiqueta diu que hi ha un camí net.
 
 ## 8. Web i desplegament
 

@@ -23,7 +23,7 @@ Learning and showing how terrain segmentation can help to choose a route. **It i
 | Test | 322 | Curiosity | experts, only the pixels where they agree |
 | Test on other rovers | 204 | Spirit and Opportunity | experts, only the pixels where they agree |
 
-We left out 494 photos taken at the same stops as the test. Half of the training pixels are bedrock, and only 0.9% are big rock.
+We left out 494 photos taken at the same stops as the test, or practically at the same place. Half of the training pixels are bedrock, and only 0.9% are big rock.
 
 ## Results
 

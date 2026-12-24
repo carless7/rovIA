@@ -53,7 +53,7 @@ The last column is there on purpose: the experts mark the sand between the slabs
 
 ### Two traps
 
-**The test shares places with the training data.** Of the 322 test photos of Curiosity, 171 were taken at a stop that also has training photos. We took those 494 photos out of the training. Then we trained once more with them inside: the exposed test photos went up by 0.008 and the rest did not change. That is a small effect, and less than what changes from repeating the training with another seed (up to 0.02), so we cannot tell it from luck.
+**The test shares places with the training data.** Of the 322 test photos of Curiosity, 171 were taken at a stop that also has training photos. We took 494 photos out of the training: the 466 from those stops and 28 more from practically the same place. Then we trained once more with them inside: the exposed test photos went up by 0.008 and the rest did not change. That is a small effect, and less than what changes from repeating the training with another seed (up to 0.02), so we cannot tell it from luck.
 
 **Our first measure of the routes was wrong.** It counted a trip as failed when the network drew the rover's body a little too large, and it did not say when no clean way existed. We saw it after opening the test. We corrected the measure looking only at validation photos, without changing the model or the planner. The first numbers are still in [results/test.json](results/test.json), and the corrected ones in [results/routes.json](results/routes.json).
 
