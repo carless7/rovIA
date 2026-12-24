@@ -1,6 +1,6 @@
 """Train one model.
 
-Usage: python -m martia.train --name unet_scratch --model scratch --size 256 --epochs 12
+Usage: python -m rovia.train --name unet_scratch --model scratch --size 256 --epochs 12
 
 Each run writes logs/runs/<name>/ (curves and best checkpoint, not committed) and results/experiments/<name>.json
 (configuration and validation scores, committed, whether the result is good or bad).

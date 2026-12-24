@@ -22,9 +22,9 @@ from onnxruntime.quantization.shape_inference import quant_pre_process
 from torch import nn
 from torch.nn import functional as F
 
-from martia.data import CachedTerrain
-from martia.evaluate import load
-from martia.train import LitSegmenter
+from rovia.data import CachedTerrain
+from rovia.evaluate import load
+from rovia.train import LitSegmenter
 
 SIZE = 512
 
@@ -103,7 +103,7 @@ def main() -> None:
     with torch.no_grad():
         expected = net(torch.from_numpy(images)).numpy()
 
-    full = args.out / "martia.onnx"
+    full = args.out / "rovia.onnx"
     torch.onnx.export(
         net,
         (torch.from_numpy(images[:1]),),
@@ -121,7 +121,7 @@ def main() -> None:
 
     results = [measure(full, images, classes(expected))]
     if not args.no_int8:
-        prepared, small = args.out / "prepared.onnx", args.out / "martia-int8.onnx"
+        prepared, small = args.out / "prepared.onnx", args.out / "rovia-int8.onnx"
         quant_pre_process(str(full), str(prepared))
         quantize_static(
             str(prepared),

@@ -1,6 +1,6 @@
 """Score a trained model on one data set, photo by photo.
 
-Usage: python -m martia.evaluate --checkpoint logs/runs/<name>/best.ckpt --set val
+Usage: python -m rovia.evaluate --checkpoint logs/runs/<name>/best.ckpt --set val
 
 Sets: val, msl_min1, msl_min2, msl_min3, mer_min1, mer_min2, mer_min3. The number after "min" is how many experts
 must have labelled a pixel (they must always agree). The expert sets are the test: open them once, with the

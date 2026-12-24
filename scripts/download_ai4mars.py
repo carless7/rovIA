@@ -1,4 +1,4 @@
-"""Download only the parts of AI4Mars 0.6 that martIA needs.
+"""Download only the parts of AI4Mars 0.6 that rovIA needs.
 
 The official archive is a single 16 GB zip on Zenodo. The server accepts HTTP range requests, so we read the
 zip index first and then fetch just the selected files. Every file is checked against its CRC-32.

@@ -19,7 +19,7 @@ this contract holds. All paths are relative to `web/public/`.
 ```json
 {
   "version": "string",
-  "file": "martia.onnx",
+  "file": "rovia.onnx",
   "bytes": 0,
   "input": { "name": "image", "shape": [1, 1, 512, 512], "type": "float32", "range": [0, 1] },
   "output": { "name": "logits", "shape": [1, 5, 512, 512], "type": "float32" },
@@ -93,6 +93,6 @@ this contract holds. All paths are relative to `web/public/`.
 
 ## Planner
 
-`src/martia/planner.py` is the reference. The web app ports it to TypeScript and both are tested against
+`src/rovia/planner.py` is the reference. The web app ports it to TypeScript and both are tested against
 `tests/fixtures/planner/*.json`. Masks there are run-length encoded, row by row: `[value, count, value, count, ...]`.
 Route costs must match within 1e-6. Two routes with the same cost are both correct.

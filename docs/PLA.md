@@ -1,4 +1,4 @@
-# Pla de martIA
+# Pla de rovIA
 
 Document de treball. Darrera revisió: 24 de desembre de 2026.
 
@@ -66,10 +66,10 @@ Punts que condicionen el projecte:
 ### Fase 0. Fonaments (sense dades)
 
 - [x] Repositori, README i `.gitignore`
-- [ ] Entorn amb `uv` i versions fixades, compatibles amb Colab
-- [ ] Mètriques amb tests: IoU per classe, mIoU, F1, ignorant els píxels sense etiqueta (255)
-- [ ] Generador de terreny inventat (fons, sorra i roques) només per provar el codi
-- [ ] CI a GitHub que passi els tests a cada push
+- [x] Entorn amb `uv` i versions fixades, compatibles amb Colab
+- [x] Mètriques amb tests: IoU per classe, mIoU, F1, ignorant els píxels sense etiqueta (255)
+- [x] Generador de terreny inventat (fons, sorra i roques) només per provar el codi
+- [x] CI a GitHub que passi els tests a cada push
 
 **Fet quan** els tests passen al teu ordinador i a GitHub.
 
@@ -77,9 +77,9 @@ Punts que condicionen el projecte:
 
 L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 
-- [ ] U-Net petita en PyTorch, amb un `LightningModule` com els del curs
+- [x] U-Net petita en PyTorch, amb un `LightningModule` com els del curs
 - [ ] Exportació a ONNX i comprovació que dona el mateix que PyTorch
-- [ ] Planificador de rutes amb tests (secció 7)
+- [x] Planificador de rutes amb tests (secció 7)
 - [ ] Web mínima: imatge, màscara, clic i ruta
 - [ ] Executar el model al navegador i mesurar-ne el temps
 
@@ -108,7 +108,7 @@ L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 ### Fase 4. Entrenament complet (Colab o la teva GPU)
 
 - [ ] Reduir les fotos un sol cop i desar-les, per no repetir la descàrrega a cada sessió
-- [ ] Notebook prim: només crida el codi de `src/martia`
+- [ ] Notebook prim: només crida el codi de `src/rovia`
 - [ ] Desar checkpoints a Drive, perquè Colab pot tallar la sessió
 - [ ] Experiments de la secció 6
 
@@ -129,7 +129,7 @@ L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 
 - [ ] Comparar mida, latència i mIoU: original, 16 bits i 8 bits
 - [ ] Web definitiva (secció 8)
-- [ ] Subdomini `martia.carles.sh`
+- [ ] Subdomini `rovia.carles.sh`
 
 **Fet quan** la web funciona en un mòbil i en un portàtil que no siguin els teus.
 
@@ -269,7 +269,7 @@ Portarem un vídeo de la demo per si falla la connexió.
 | Decisió | Estat |
 |---|---|
 | Projecte: copilot per a un rover de Mart | Decidit |
-| Repositori públic `martIA`, sense material del curs | Decidit |
+| Repositori públic `rovIA`, sense material del curs | Decidit |
 | Començar en local i deixar Colab per a després | Decidit |
 | Web estàtica amb el model al navegador | Proposat |
 | Cloudflare Pages | Proposat, depèn de B3 |

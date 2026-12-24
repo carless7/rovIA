@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from martia.planner import Camera, PlannerConfig, cost_grid, default_start, estimate_horizon, plan
-from martia.synthetic import terrain
+from rovia.planner import Camera, PlannerConfig, cost_grid, default_start, estimate_horizon, plan
+from rovia.synthetic import terrain
 
 OUT = Path(__file__).parent.parent / "tests" / "fixtures" / "planner"
 

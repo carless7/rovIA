@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from martia.files import CACHE, SPLITS, parse_msl
+from rovia.files import CACHE, SPLITS, parse_msl
 
 RAW = Path("data/raw")
 SIZE = 512

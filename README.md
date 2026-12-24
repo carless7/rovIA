@@ -1,4 +1,4 @@
-# martIA
+# rovIA
 
 Terrain segmentation and route planning for Mars rovers.
 
@@ -20,7 +20,7 @@ The route is an illustration drawn on the image, not real rover navigation.
 | Folder | Contents |
 |---|---|
 | `notebooks/` | Exploration and training notebooks (Google Colab) |
-| `src/martia/` | Reusable code: data, models, metrics, export |
+| `src/rovia/` | Reusable code: data, models, metrics, export |
 | `web/` | The interactive demo |
 
 ## Data

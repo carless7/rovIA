@@ -17,11 +17,11 @@ import numpy as np
 import torch
 from PIL import Image
 
-from martia.data import CachedTerrain
-from martia.evaluate import dataset, load, predict
-from martia.metrics import confusion, scores
-from martia.models import TERRAIN, decode
-from martia.planner import estimate_horizon
+from rovia.data import CachedTerrain
+from rovia.evaluate import dataset, load, predict
+from rovia.metrics import confusion, scores
+from rovia.models import TERRAIN, decode
+from rovia.planner import estimate_horizon
 
 RAW = Path("data/raw")
 OUT = Path("web/public/gallery")

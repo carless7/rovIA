@@ -2,12 +2,12 @@ import numpy as np
 import pytest
 import torch
 
-from martia.data import augment, resize
-from martia.files import parse_msl
-from martia.metrics import Reliability, confusion, scores
-from martia.models import CHANNELS, TERRAIN, Segmenter, decode
-from martia.synthetic import terrain
-from martia.train import segmentation_loss
+from rovia.data import augment, resize
+from rovia.files import parse_msl
+from rovia.metrics import Reliability, confusion, scores
+from rovia.models import CHANNELS, TERRAIN, Segmenter, decode
+from rovia.synthetic import terrain
+from rovia.train import segmentation_loss
 
 
 def test_metrics_by_hand():

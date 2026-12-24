@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from martia.planner import (
+from rovia.planner import (
     BIG_ROCK,
     GRID,
     OUT,
