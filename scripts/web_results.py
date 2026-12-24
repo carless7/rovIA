@@ -42,6 +42,8 @@ def name_of(config: dict) -> dict:
         details.append(
             (f"{config['loss']} loss", {"dice": "pèrdua Dice", "weighted": "pèrdua ponderada"}[config["loss"]])
         )
+    if config["rock_boost"]:
+        details.append(("tuned settings", "paràmetres ajustats"))
     if config["seed"]:
         details.append((f"seed {config['seed']}", f"llavor {config['seed']}"))
     return text(tuple(", ".join([base, *(d[k] for d in details)]) for k, base in enumerate((english, catalan))))
@@ -68,11 +70,14 @@ def main() -> None:
             }
         )
     for run in sorted(test["runs"], key=lambda r: validation[r]["miou"]):
+        config = read(f"experiments/{run}.json")["config"]
+        if config["seed"] or config["extra_overlap"]:
+            continue  # repetitions and the leak experiment answer other questions, and are explained in the README
         score = test["runs"][run]["msl_min1"]["uncertainty"]
         models.append(
             {
                 "id": run,
-                "name": name_of(read(f"experiments/{run}.json")["config"]),
+                "name": name_of(config),
                 "val_miou": validation[run]["miou"],
                 "test_miou": score["miou"],
                 "iou": {k: score[k] for k in KEYS},

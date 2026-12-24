@@ -312,7 +312,7 @@ def examples() -> plt.Figure:
     """Photo, prediction and expert label for the photos in the web gallery."""
     folder = Path("web/public/gallery")
     items = {i["id"]: i for i in read(folder / "gallery.json")["items"]}
-    wanted = read(RESULTS / "selection.json").get("examples") or list(items)[:4]
+    wanted = [i["id"] for i in read("web/gallery-items.json") if i.get("figure")]
     fig, axes = plt.subplots(3, len(wanted), figsize=(2.6 * len(wanted) + 0.6, 8.6))
     for column, key in enumerate(wanted):
         item = items[key]
