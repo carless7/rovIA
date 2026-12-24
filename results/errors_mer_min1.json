@@ -1,0 +1,175 @@
+{
+ "run": "e3_mobilenet_dice",
+ "set": "mer_min1",
+ "accuracy_by_distance_m": {
+  "0-3": {
+   "accuracy": 0.8477,
+   "pixels": 2993602
+  },
+  "3-6": {
+   "accuracy": 0.8745,
+   "pixels": 15355255
+  },
+  "6-10": {
+   "accuracy": 0.8841,
+   "pixels": 6814758
+  },
+  "10-15": {
+   "accuracy": 0.8878,
+   "pixels": 3211553
+  },
+  "15-30": {
+   "accuracy": 0.8578,
+   "pixels": 3819903
+  }
+ },
+ "edges": {
+  "accuracy_far": 0.8806,
+  "accuracy_near": 0.617,
+  "pixels_near": 0.0274,
+  "errors_near": 0.0828
+ },
+ "rocks_by_pixels": {
+  "0-100": {
+   "rocks": 50,
+   "half_found": 0.06,
+   "missed": 0.94
+  },
+  "100-400": {
+   "rocks": 16,
+   "half_found": 0.125,
+   "missed": 0.875
+  },
+  "400-1600": {
+   "rocks": 21,
+   "half_found": 0.4286,
+   "missed": 0.381
+  },
+  "1600-262144": {
+   "rocks": 13,
+   "half_found": 0.4615,
+   "missed": 0.3077
+  }
+ },
+ "big_rock_taken_as": {
+  "soil": 0.1043,
+  "bedrock": 0.0546,
+  "sand": 0.1397,
+  "big rock": 0.3377,
+  "out of range": 0.3637
+ },
+ "bedrock_taken_for_big_rock": {
+  "pixels": 22805,
+  "share_in_5_photos": 0.6431,
+  "share_in_10_photos": 0.924,
+  "big_rock_iou": 0.3984,
+  "big_rock_iou_without_10_photos": 0.2963
+ },
+ "photos": {
+  "median_accuracy": 0.9429,
+  "below_80": 0.2154,
+  "correlation_confidence_accuracy": 0.526,
+  "worst": [
+   {
+    "name": "1n455242837effcdibp1964l0m1",
+    "accuracy": 0.0,
+    "confidence": 0.9728306531906128
+   },
+   {
+    "name": "1n455242973effcdibp1964l0m1",
+    "accuracy": 0.001276942524752793,
+    "confidence": 0.9456804394721985
+   },
+   {
+    "name": "1n428423189effc6e2p0762l0m1",
+    "accuracy": 0.004330512977256238,
+    "confidence": 0.9126618504524231
+   },
+   {
+    "name": "1n428423226effc6e2p0762l0m1",
+    "accuracy": 0.07169117647058823,
+    "confidence": 0.9558438658714294
+   },
+   {
+    "name": "1n138404731eff2800p1986l0m1",
+    "accuracy": 0.07258836607102698,
+    "confidence": 0.8488038182258606
+   },
+   {
+    "name": "1n138404818eff2800p1986l0m1",
+    "accuracy": 0.22582383450712132,
+    "confidence": 0.8904162645339966
+   },
+   {
+    "name": "1n455242424effcdibp1964l0m1",
+    "accuracy": 0.27070795706811085,
+    "confidence": 0.9669131636619568
+   },
+   {
+    "name": "2n132312350eff17b8p1944l0m1",
+    "accuracy": 0.2856446055398935,
+    "confidence": 0.7431514859199524
+   },
+   {
+    "name": "2n132320048eff1800p1816l0m1",
+    "accuracy": 0.29560115708989176,
+    "confidence": 0.9276443123817444
+   },
+   {
+    "name": "1n271377483eff90dcp1935l0m1",
+    "accuracy": 0.3538281844116448,
+    "confidence": 0.8048667907714844
+   },
+   {
+    "name": "1n507355406effcp70p1984l0m1",
+    "accuracy": 0.366782257422302,
+    "confidence": 0.7515661120414734
+   },
+   {
+    "name": "1n138404940eff2800p1986l0m1",
+    "accuracy": 0.40026024723487313,
+    "confidence": 0.7996402978897095
+   },
+   {
+    "name": "1n448847797effcbh9p0743l0m1",
+    "accuracy": 0.4257790629274481,
+    "confidence": 0.9793325662612915
+   },
+   {
+    "name": "1n396383837effbt00p1970l0m1",
+    "accuracy": 0.5080194533351544,
+    "confidence": 0.8499758839607239
+   },
+   {
+    "name": "2n137027211eff40e6p1950l0m1",
+    "accuracy": 0.5536530268673125,
+    "confidence": 0.9363155364990234
+   },
+   {
+    "name": "2n190198890effamenp0705l0m1",
+    "accuracy": 0.5727971510614553,
+    "confidence": 0.8758105635643005
+   },
+   {
+    "name": "1n220424868eff77y2p1911l0m1",
+    "accuracy": 0.6100685135537682,
+    "confidence": 0.7510466575622559
+   },
+   {
+    "name": "1n271377429eff90dcp1935l0m1",
+    "accuracy": 0.6520083490301889,
+    "confidence": 0.8128576278686523
+   },
+   {
+    "name": "2n137019842eff40d0p1979l0m1",
+    "accuracy": 0.654586089043316,
+    "confidence": 0.8579471707344055
+   },
+   {
+    "name": "2n153892472eff9100p1745l0m1",
+    "accuracy": 0.6555868744349306,
+    "confidence": 0.8944397568702698
+   }
+  ]
+ }
+}

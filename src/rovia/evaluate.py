@@ -27,6 +27,7 @@ from .models import TERRAIN, decode
 from .planner import (
     BIG_ROCK,
     GRID,
+    OUT,
     SAND,
     Camera,
     PlannerConfig,
@@ -39,7 +40,7 @@ from .planner import (
     straight_line,
 )
 from .train import EVAL_SIZE, LitSegmenter
-from .uncertainty import summary
+from .uncertainty import draws, interval, summary
 
 SETS = ("val", "msl_min1", "msl_min2", "msl_min3", "mer_min1", "mer_min2", "mer_min3")
 
@@ -110,30 +111,55 @@ def route_requests(
     return start, [(int(candidates[i][0]), int(candidates[i][1])) for i in chosen]
 
 
+def planned(
+    mask: np.ndarray, confidence: np.ndarray | None, target: np.ndarray, start: tuple[int, int], goals: list
+) -> list[tuple[str, dict | None]]:
+    """Plan every trip on one map, then look at the labels to see what each route really crosses.
+
+    Trips start at the edge of the rover's body, which the network may draw a little larger. As in the web app, the
+    route then starts at the closest free cell, and the straight stretch up to there also counts.
+    """
+    camera = Camera(EVAL_SIZE, estimate_horizon(mask))
+    cost = cost_grid(mask, camera, PlannerConfig(), confidence)
+    free = nearest_free(cost, *start, GRID)
+    results = []
+    for goal in goals:
+        route = plan(cost, camera, goal, free) if free else Route("no_start")
+        crossed = None
+        if route.status == "ok":
+            crossed = hazard_on_route(straight_line(start, free)[:-1] + route.cells, target)
+        results.append((route.status, crossed))
+    return results
+
+
 def route_check(prediction: np.ndarray, confidence: np.ndarray, target: np.ndarray, seed: int) -> list[dict]:
-    """Plan on the prediction, then look at the experts' labels to see what each route really crosses."""
+    """The same trips in three ways: planned on the prediction, in a straight line, and planned on the labels.
+
+    The last one tells whether a clean way exists at all. Often it does not: sand fills the whole width of the photo.
+    """
     requests = route_requests(target, seed)
     if requests is None:
         return []
     start, goals = requests
-    camera = Camera(EVAL_SIZE, estimate_horizon(prediction))
-    cost = cost_grid(prediction, camera, PlannerConfig(), confidence)
-    free = nearest_free(cost, *start, 3)
-    results = []
-    for goal in goals:
-        route = plan(cost, camera, goal, free) if free else Route("no_start")
-        results.append(
-            {
-                "status": route.status,
-                "route": hazard_on_route(route.cells, target) if route.status == "ok" else None,
-                "straight": hazard_on_route(straight_line(start, goal), target),
-            }
+    labels = np.where(target < TERRAIN, target, OUT).astype(np.uint8)
+    return [
+        {
+            "status": status,
+            "route": crossed,
+            "straight": hazard_on_route(straight_line(start, goal), target),
+            "ideal": ideal,
+        }
+        for goal, (status, crossed), (_, ideal) in zip(
+            goals,
+            planned(prediction, confidence, target, start, goals),
+            planned(labels, None, target, start, goals),
+            strict=True,
         )
-    return results
+    ]
 
 
-def summarise_routes(routes: list[dict]) -> dict:
-    """How often a route touches sand or rock, according to the experts.
+def summarise_routes(trips: list[dict]) -> dict:
+    """How often a route touches sand or rock, according to the labels. Every trip carries the "name" of its photo.
 
     A route that is not found counts as a failure, so a model cannot look safe by blocking everything. Cells without
     labels are not counted, so the labelled share is reported next to the result.
@@ -142,22 +168,35 @@ def summarise_routes(routes: list[dict]) -> dict:
     def clean(crossed: dict | None) -> bool:
         return crossed is not None and crossed["sand"] == 0 and crossed["big rock"] == 0
 
+    def danger(crossed: dict) -> float:
+        return crossed["sand"] + crossed["big rock"]
+
     def share(values: list) -> float | None:
         return round(float(np.mean(values)), 4) if values else None
 
-    found = [r for r in routes if r["route"]]
-    risky = [r for r in routes if not clean(r["straight"])]
-    return {
-        "requested": len(routes),
+    risky = [t for t in trips if not clean(t["straight"])]
+    avoidable = [t for t in risky if clean(t["ideal"])]
+    found = [t for t in trips if t["route"]]
+    solvable = [t for t in avoidable if t["route"]]
+    result = {
+        "requested": len(trips),
         "found": len(found),
-        "clean_straight": share([clean(r["straight"]) for r in routes]),
-        "clean_route": share([clean(r["route"]) for r in routes]),
-        "risky": len(risky),  # going straight would have crossed sand or rock
-        "risky_solved": share([clean(r["route"]) for r in risky]),
-        "sand_share_straight": share([r["straight"]["sand"] for r in found]),
-        "sand_share_route": share([r["route"]["sand"] for r in found]),
-        "labelled_share": share([r["route"]["labelled_cells"] / r["route"]["cells"] for r in found]),
+        "clean_straight": share([clean(t["straight"]) for t in trips]),
+        "clean_route": share([clean(t["route"]) for t in trips]),
+        "labelled_share": share([t["route"]["labelled_cells"] / t["route"]["cells"] for t in found]),
+        "risky": len(risky),  # going straight touches sand or rock
+        "avoidable": len(avoidable),  # and a clean way exists on the labels
+        "avoidable_photos": len({t["name"] for t in avoidable}),
+        "avoidable_solved": share([clean(t["route"]) for t in avoidable]),
+        "danger_share_straight": share([danger(t["straight"]) for t in solvable]),
+        "danger_share_route": share([danger(t["route"]) for t in solvable]),
     }
+    if avoidable:
+        group, times = draws([t["name"] for t in avoidable])
+        solved = np.bincount(group, [clean(t["route"]) for t in avoidable])
+        with np.errstate(invalid="ignore"):
+            result["avoidable_solved_95"] = interval(times @ solved / (times @ np.bincount(group)))
+    return result
 
 
 def evaluate(modules: list[LitSegmenter], name: str, routes: bool = False, flip: bool = False) -> dict:
@@ -188,15 +227,17 @@ def evaluate(modules: list[LitSegmenter], name: str, routes: bool = False, flip:
                 }
             )
             if routes:
-                found += route_check(
+                trips = route_check(
                     classes[k].byte().cpu().numpy(), doubt[k].cpu().numpy(), terrain[k].byte().cpu().numpy(), i
                 )
+                found += [{"name": photos[-1]["name"], **t} for t in trips]
             i += 1
     result = {"set": name, "photos": len(data), **scores(total), "matrix": total.tolist()}
     result["shown_as_out"] = [round(float(h / max(t, 1)), 4) for h, t in zip(hidden, total.sum(dim=1), strict=True)]
     result["reliability"] = reliability.result()
     if routes:
         result["routes"] = summarise_routes(found)
+        result["trips"] = found
     matrices = np.array([p["matrix"] for p in photos]).reshape(-1, TERRAIN, TERRAIN)
     result["uncertainty"] = summary(matrices, [p["name"] for p in photos])
     result["per_photo"] = photos

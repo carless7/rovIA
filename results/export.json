@@ -1,0 +1,80 @@
+[
+  {
+    "file": "rovia.onnx",
+    "megabytes": 15.14,
+    "cpu_ms_4_threads": 20.6,
+    "same_class_as_pytorch": 1.0,
+    "val": {
+      "photos": 2070,
+      "miou": 0.8099,
+      "iou": [
+        0.9237,
+        0.9296,
+        0.8667,
+        0.5197
+      ]
+    },
+    "msl_min1": {
+      "photos": 322,
+      "miou": 0.6763,
+      "iou": [
+        0.9175,
+        0.8182,
+        0.857,
+        0.1126
+      ]
+    }
+  },
+  {
+    "file": "rovia-weights8.onnx",
+    "megabytes": 4.34,
+    "cpu_ms_4_threads": 26.8,
+    "same_class_as_pytorch": 0.98725,
+    "val": {
+      "photos": 2070,
+      "miou": 0.809,
+      "iou": [
+        0.9213,
+        0.9282,
+        0.8581,
+        0.5285
+      ]
+    },
+    "msl_min1": {
+      "photos": 322,
+      "miou": 0.6717,
+      "iou": [
+        0.9099,
+        0.8186,
+        0.8476,
+        0.1107
+      ]
+    }
+  },
+  {
+    "file": "rovia-int8.onnx",
+    "megabytes": 4.09,
+    "cpu_ms_4_threads": 27.2,
+    "same_class_as_pytorch": 0.20675,
+    "val": {
+      "photos": 2070,
+      "miou": 0.055,
+      "iou": [
+        0.0,
+        0.1045,
+        0.1154,
+        0.0
+      ]
+    },
+    "msl_min1": {
+      "photos": 322,
+      "miou": 0.0837,
+      "iou": [
+        0.0,
+        0.1025,
+        0.2324,
+        0.0
+      ]
+    }
+  }
+]

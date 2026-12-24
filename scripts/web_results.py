@@ -94,8 +94,26 @@ def main() -> None:
         }
         for v in read("export.json")
     ]
-    photos = test["runs"][test["selected"]]["msl_min1"]["photos"]
-    result = {"final": True, "test_images": photos, "models": models, "deployment": deployment}
+    score = test["runs"][test["selected"]]["msl_min1"]
+    trips = read("routes.json")["sets"]["msl_min1"]
+    result = {
+        "final": True,
+        "test_images": score["photos"],
+        "without_rock": {
+            "val": validation[test["selected"]]["miou_3"],
+            "test": score["uncertainty"]["miou_3"],
+            "rock_share": round(score["pixels"][3] / sum(score["pixels"]), 4),
+        },
+        "routes": {
+            "trips": trips["requested"],
+            "avoidable": trips["avoidable"],
+            "solved": trips["avoidable_solved"],
+            "danger_straight": trips["danger_share_straight"],
+            "danger_route": trips["danger_share_route"],
+        },
+        "models": models,
+        "deployment": deployment,
+    }
     OUT.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(models)} models, {len(deployment)} formats -> {OUT}")
 

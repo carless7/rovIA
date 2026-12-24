@@ -222,7 +222,11 @@ def data_size() -> plt.Figure:
     ax.set_xlim(x[0] * 0.85, x[-1] * 1.35)
     ax.set_xlabel("Training photos", loc="left")
     ax.grid(axis="y")
-    heading(fig, "What more photos bring", "mIoU on validation with 95% intervals. MobileNetV3, 256 px, 12 epochs")
+    heading(
+        fig,
+        "Three times more photos, 0.04 more mIoU",
+        "mIoU on validation with 95% intervals. MobileNetV3, 256 px, 12 epochs",
+    )
     fig.subplots_adjust(left=0.08, right=0.98, top=0.8, bottom=0.14)
     return fig
 
@@ -245,7 +249,7 @@ def by_class() -> plt.Figure:
     ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1])
     ax.grid(axis="x")
     fig.legend(loc="upper left", bbox_to_anchor=(0.005, 1 - 0.68 / 4.3), ncol=3, frameon=False, handletextpad=0.2)
-    heading(fig, "Soil, bedrock and sand hold up; big rocks do not", "IoU of each class with 95% intervals")
+    heading(fig, "Big rocks are the weak point everywhere", "IoU of each class with 95% intervals")
     fig.subplots_adjust(left=0.09, right=0.99, top=0.74, bottom=0.08)
     return fig
 
@@ -273,29 +277,36 @@ def doubt() -> plt.Figure:
 
 
 def routes() -> plt.Figure:
-    """Routes that touch neither sand nor big rocks according to the experts."""
-    test = read(RESULTS / "test.json")
-    run = test["runs"][test["selected"]]
-    sets = [s for s in ("msl_min1", "mer_min1") if run[s].get("routes")]
-    fig, ax = plt.subplots(figsize=(8, 2.9))
+    """How much of the way crosses sand or big rock, on the trips where a clean way exists."""
+    sets = read(RESULTS / "routes.json")["sets"]
+    shown = [name for name in SETS if sets[name]["avoidable"]]
+    fig, ax = plt.subplots(figsize=(9, 3.6))
     for k, (key, label, colour) in enumerate(
-        (("clean_straight", "Straight line", MUTED), ("clean_route", "Planned route", ACCENT))
+        (("danger_share_straight", "Straight line", MUTED), ("danger_share_route", "Planned route", ACCENT))
     ):
-        y = np.arange(len(sets)) + (k - 0.5) * 0.34
-        values = [100 * run[s]["routes"][key] for s in sets]
+        y = np.arange(len(shown)) + (k - 0.5) * 0.34
+        values = [100 * sets[name][key] for name in shown]
         ax.barh(y, values, height=0.3, color=colour, label=label)
         for position, value in zip(y, values, strict=True):
-            ax.text(value + 1, position, f"{value:.0f}%", va="center")
-    ax.set_yticks(range(len(sets)), [SETS[s].removeprefix("Test: ") for s in sets])
+            ax.text(value + 0.6, position, f"{value:.0f}%" if value >= 10 else f"{value:.1f}%", va="center")
+    ax.set_xlim(0, 60)
+    for k, name in enumerate(shown):
+        r = sets[name]
+        low, high = (100 * v for v in r["avoidable_solved_95"])
+        solved = f"{100 * r['avoidable_solved']:.0f}% of the routes are clean"
+        text = f"{solved}\n[{low:.0f}, {high:.0f}], {r['avoidable']} trips"
+        ax.text(60, k, text, va="center", ha="right", color=SOFT, fontsize=10)
+    ax.set_yticks(range(len(shown)), [SETS[s].replace(": ", ":\n") for s in shown])
     ax.invert_yaxis()
-    ax.set_xlim(0, 108)
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
-    fig.legend(loc="upper left", bbox_to_anchor=(0.005, 1 - 0.66 / 2.9), ncol=2, frameon=False)
+    fig.legend(loc="upper left", bbox_to_anchor=(0.005, 1 - 0.66 / 3.6), ncol=2, frameon=False)
     heading(
-        fig, "Planning avoids most of the danger", "Trips that touch neither sand nor big rocks, according to experts"
+        fig,
+        "The routes cut the danger by more than half",
+        "Part of the way over sand or big rock, on trips where a clean way exists according to the labels",
     )
-    fig.subplots_adjust(left=0.31, right=0.98, top=0.64, bottom=0.03)
+    fig.subplots_adjust(left=0.27, right=0.98, top=0.7, bottom=0.03)
     return fig
 
 

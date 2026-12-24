@@ -1,0 +1,107 @@
+{
+ "model": "e3_mobilenet_dice",
+ "sets": {
+  "val": {
+   "requested": 7904,
+   "found": 7339,
+   "clean_straight": 0.8925,
+   "clean_route": 0.8579,
+   "labelled_share": 0.8716,
+   "risky": 850,
+   "avoidable": 192,
+   "avoidable_photos": 104,
+   "avoidable_solved": 0.7656,
+   "danger_share_straight": 0.3143,
+   "danger_share_route": 0.0342,
+   "avoidable_solved_95": [
+    0.6587,
+    0.85
+   ]
+  },
+  "msl_min1": {
+   "requested": 1216,
+   "found": 1093,
+   "clean_straight": 0.7344,
+   "clean_route": 0.6546,
+   "labelled_share": 0.8679,
+   "risky": 323,
+   "avoidable": 54,
+   "avoidable_photos": 24,
+   "avoidable_solved": 0.2593,
+   "danger_share_straight": 0.2595,
+   "danger_share_route": 0.1098,
+   "avoidable_solved_95": [
+    0.1186,
+    0.4231
+   ]
+  },
+  "msl_min2": {
+   "requested": 1182,
+   "found": 1068,
+   "clean_straight": 0.8096,
+   "clean_route": 0.7318,
+   "labelled_share": 0.7871,
+   "risky": 225,
+   "avoidable": 3,
+   "avoidable_photos": 3,
+   "avoidable_solved": 0.6667,
+   "danger_share_straight": 0.1408,
+   "danger_share_route": 0.006,
+   "avoidable_solved_95": [
+    0.0,
+    1.0
+   ]
+  },
+  "msl_min3": {
+   "requested": 972,
+   "found": 916,
+   "clean_straight": 0.9136,
+   "clean_route": 0.858,
+   "labelled_share": 0.7163,
+   "risky": 84,
+   "avoidable": 3,
+   "avoidable_photos": 2,
+   "avoidable_solved": 1.0,
+   "danger_share_straight": 0.2262,
+   "danger_share_route": 0.0,
+   "avoidable_solved_95": [
+    1.0,
+    1.0
+   ]
+  },
+  "mer_min1": {
+   "requested": 748,
+   "found": 713,
+   "clean_straight": 0.7834,
+   "clean_route": 0.7901,
+   "labelled_share": 0.864,
+   "risky": 162,
+   "avoidable": 57,
+   "avoidable_photos": 29,
+   "avoidable_solved": 0.4912,
+   "danger_share_straight": 0.3526,
+   "danger_share_route": 0.1018,
+   "avoidable_solved_95": [
+    0.3261,
+    0.6338
+   ]
+  },
+  "mer_min3": {
+   "requested": 452,
+   "found": 450,
+   "clean_straight": 0.9491,
+   "clean_route": 0.9646,
+   "labelled_share": 0.7719,
+   "risky": 23,
+   "avoidable": 2,
+   "avoidable_photos": 2,
+   "avoidable_solved": 1.0,
+   "danger_share_straight": 0.397,
+   "danger_share_route": 0.0,
+   "avoidable_solved_95": [
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

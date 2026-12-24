@@ -34,7 +34,7 @@ def score(name: str, checkpoints: list[str], sets: tuple[str, ...], routes: bool
     for data in sets:
         full = evaluate([load(c) for c in checkpoints], data, routes=routes)
         (folder / f"{data}.json").write_text(json.dumps(full) + "\n", encoding="utf-8")
-        result[data] = {k: v for k, v in full.items() if k != "per_photo"}
+        result[data] = {k: v for k, v in full.items() if k not in ("per_photo", "trips")}
         print(f"{name:32s} {data:9s} mIoU {full['miou']:.3f} {full['uncertainty']['miou_95']}", flush=True)
     return result
 

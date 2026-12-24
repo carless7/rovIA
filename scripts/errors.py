@@ -72,6 +72,7 @@ def main() -> None:
     edges = np.zeros((2, 2))  # far from an edge or near it, by right or total
     rocks = np.zeros((len(ROCK_SIZES) - 1, 3))  # total, at least half found, not touched at all
     taken_as = np.zeros(TERRAIN + 1)  # what the big rocks were taken for
+    alarms = []  # per photo: bedrock taken for big rock, then hits and union of big rock
     photos, i = [], 0
     for logits, targets in predict([load(f"logs/runs/{args.run}/best.ckpt")], data):
         classes, confidence = decode(logits)
@@ -96,6 +97,8 @@ def main() -> None:
                 found = (shown[inside] == BIG_ROCK).mean()
                 rocks[np.digitize(inside.sum(), ROCK_SIZES[1:-1])] += 1, found >= 0.5, found == 0
             taken_as += np.bincount(shown[label == BIG_ROCK], minlength=TERRAIN + 1)
+            is_rock, said_rock = label == BIG_ROCK, known & (guess == BIG_ROCK)
+            alarms.append(((said_rock & (label == 1)).sum(), (is_rock & said_rock).sum(), (is_rock | said_rock).sum()))
             if known.sum() > 0.05 * known.size:
                 photos.append(
                     {
@@ -107,6 +110,7 @@ def main() -> None:
                 )
             i += 1
     photos.sort(key=lambda photo: photo["accuracy"])
+    alarms = np.array(sorted(alarms, key=lambda a: -a[0]))
     wrong = edges[:, 1] - edges[:, 0]
     accuracy, sure = (np.array([p[key] for p in photos]) for key in ("accuracy", "confidence"))
     result = {
@@ -128,6 +132,13 @@ def main() -> None:
         },
         "big_rock_taken_as": {
             name: share(n, taken_as.sum()) for name, n in zip((*CLASSES, "out of range"), taken_as, strict=True)
+        },
+        "bedrock_taken_for_big_rock": {
+            "pixels": int(alarms[:, 0].sum()),
+            "share_in_5_photos": share(alarms[:5, 0].sum(), alarms[:, 0].sum()),
+            "share_in_10_photos": share(alarms[:10, 0].sum(), alarms[:, 0].sum()),
+            "big_rock_iou": share(alarms[:, 1].sum(), alarms[:, 2].sum()),
+            "big_rock_iou_without_10_photos": share(alarms[10:, 1].sum(), alarms[10:, 2].sum()),
         },
         "photos": {
             "median_accuracy": round(float(np.median(accuracy)), 4),
