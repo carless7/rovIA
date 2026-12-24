@@ -78,38 +78,38 @@ Punts que condicionen el projecte:
 L'objectiu és trobar els problemes de connexió ara, i no l'última setmana.
 
 - [x] U-Net petita en PyTorch, amb un `LightningModule` com els del curs
-- [ ] Exportació a ONNX i comprovació que dona el mateix que PyTorch
+- [x] Exportació a ONNX i comprovació que dona el mateix que PyTorch
 - [x] Planificador de rutes amb tests (secció 7)
-- [ ] Web mínima: imatge, màscara, clic i ruta
-- [ ] Executar el model al navegador i mesurar-ne el temps
+- [x] Web mínima: imatge, màscara, clic i ruta
+- [x] Executar el model al navegador i mesurar-ne el temps
 
 **Fet quan** cliques a la web i surt una ruta, encara que la màscara no tingui sentit.
 
 ### Fase 2. Mostra de dades (local)
 
-- [ ] Baixar totes les etiquetes i unes 300 fotos de llocs variats
-- [ ] Comprovar que foto, etiqueta i màscares encaixen
-- [ ] Mesurar els píxels de cada classe i els que no tenen etiqueta
-- [ ] Fixar la partició en un fitxer del repositori: test oficial intacte, validació per llocs sencers i sense les 466 fotos solapades
-- [ ] Test automàtic que falli si una parada surt a dues particions
-- [ ] Posar a la web fotos reals amb l'etiqueta humana
+- [x] Baixar totes les etiquetes i unes 300 fotos de llocs variats
+- [x] Comprovar que foto, etiqueta i màscares encaixen
+- [x] Mesurar els píxels de cada classe i els que no tenen etiqueta
+- [x] Fixar la partició en un fitxer del repositori: test oficial intacte, validació per llocs sencers i sense les 466 fotos solapades
+- [x] Test automàtic que falli si una parada surt a dues particions
+- [x] Posar a la web fotos reals amb l'etiqueta humana
 
 **Fet quan** la partició és fixa i la web funciona amb fotos de Mart. En aquest punt ja es pot ensenyar una demo, encara sense IA.
 
 ### Fase 3. Primers models (local)
 
-- [ ] Baseline trivial: tot és sòl
-- [ ] Baseline clàssica: Random Forest amb brillantor, textura i alçada a la imatge
+- [x] Baseline trivial: tot és sòl
+- [x] Baseline clàssica: Random Forest amb brillantor, textura i alçada a la imatge
 - [ ] Rutina de la sessió 2: pèrdua inicial, sobreajustar un lot, rang de *learning rate*
-- [ ] U-Net petita a baixa resolució amb la mostra
+- [x] U-Net petita a baixa resolució amb la mostra
 
 **Fet quan** la U-Net supera les dues baselines a la validació.
 
 ### Fase 4. Entrenament complet (Colab o la teva GPU)
 
-- [ ] Reduir les fotos un sol cop i desar-les, per no repetir la descàrrega a cada sessió
-- [ ] Notebook prim: només crida el codi de `src/rovia`
-- [ ] Desar checkpoints a Drive, perquè Colab pot tallar la sessió
+- [x] Reduir les fotos un sol cop i desar-les, per no repetir la descàrrega a cada sessió
+- [x] Notebook prim: només crida el codi de `src/rovia`
+- [x] Desar checkpoints a Drive, perquè Colab pot tallar la sessió
 - [ ] Experiments de la secció 6
 
 **Fet quan** hi ha un model triat amb la validació i una taula de resultats.
