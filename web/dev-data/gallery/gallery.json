@@ -1,0 +1,125 @@
+{
+  "size": 512,
+  "items": [
+    {
+      "id": "dev-001",
+      "rover": "Curiosity",
+      "source": "synthetic terrain",
+      "split": "test",
+      "kind": "success",
+      "horizon": 91.79742186883252,
+      "title": {
+        "en": "Invented terrain 0",
+        "ca": "Terreny inventat 0"
+      },
+      "note": {
+        "en": "Made up to test the app.",
+        "ca": "Inventat per provar l'aplicació."
+      },
+      "input": "dev-001/input.png",
+      "prediction": "dev-001/prediction.png",
+      "confidence": "dev-001/confidence.png",
+      "image": "dev-001/image.jpg",
+      "label": "dev-001/label.png",
+      "scores": {
+        "accuracy": 0.5,
+        "miou": 0.5
+      }
+    },
+    {
+      "id": "dev-002",
+      "rover": "Curiosity",
+      "source": "synthetic terrain",
+      "split": "test",
+      "kind": "success",
+      "horizon": 58.797421868832515,
+      "title": {
+        "en": "Invented terrain 11",
+        "ca": "Terreny inventat 11"
+      },
+      "note": {
+        "en": "Made up to test the app.",
+        "ca": "Inventat per provar l'aplicació."
+      },
+      "input": "dev-002/input.png",
+      "prediction": "dev-002/prediction.png",
+      "confidence": "dev-002/confidence.png",
+      "image": "dev-002/image.jpg",
+      "label": "dev-002/label.png",
+      "scores": {
+        "accuracy": 0.5,
+        "miou": 0.5
+      }
+    },
+    {
+      "id": "dev-003",
+      "rover": "Curiosity",
+      "source": "synthetic terrain",
+      "split": "test",
+      "kind": "failure",
+      "horizon": 108.79742186883252,
+      "title": {
+        "en": "Invented terrain 5",
+        "ca": "Terreny inventat 5"
+      },
+      "note": {
+        "en": "Made up to test the app.",
+        "ca": "Inventat per provar l'aplicació."
+      },
+      "input": "dev-003/input.png",
+      "prediction": "dev-003/prediction.png",
+      "confidence": "dev-003/confidence.png",
+      "image": "dev-003/image.jpg",
+      "label": "dev-003/label.png",
+      "scores": {
+        "accuracy": 0.5,
+        "miou": 0.5
+      }
+    },
+    {
+      "id": "dev-004",
+      "rover": "Opportunity",
+      "source": "synthetic terrain",
+      "split": "test",
+      "kind": "other_rover",
+      "horizon": 84.79742186883252,
+      "title": {
+        "en": "Invented terrain 7",
+        "ca": "Terreny inventat 7"
+      },
+      "note": {
+        "en": "Made up to test the app.",
+        "ca": "Inventat per provar l'aplicació."
+      },
+      "input": "dev-004/input.png",
+      "prediction": "dev-004/prediction.png",
+      "confidence": "dev-004/confidence.png",
+      "image": "dev-004/image.jpg",
+      "label": "dev-004/label.png",
+      "scores": {
+        "accuracy": 0.5,
+        "miou": 0.5
+      }
+    },
+    {
+      "id": "dev-005",
+      "rover": "Curiosity",
+      "source": "synthetic terrain",
+      "split": "test",
+      "kind": "success",
+      "horizon": 72.79742186883252,
+      "title": {
+        "en": "Invented terrain 9",
+        "ca": "Terreny inventat 9"
+      },
+      "note": {
+        "en": "Made up to test the app.",
+        "ca": "Inventat per provar l'aplicació."
+      },
+      "input": "dev-005/input.png",
+      "prediction": "dev-005/prediction.png",
+      "confidence": "dev-005/confidence.png",
+      "image": "dev-005/image.jpg"
+    }
+  ]
+}

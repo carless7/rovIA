@@ -50,6 +50,7 @@ this contract holds. All paths are relative to `web/public/`.
       "title": { "en": "", "ca": "" },
       "note": { "en": "", "ca": "" },
       "image": "msl-001/image.jpg",
+      "thumb": "msl-001/thumb.jpg",
       "input": "msl-001/input.png",
       "prediction": "msl-001/prediction.png",
       "confidence": "msl-001/confidence.png",
@@ -60,11 +61,11 @@ this contract holds. All paths are relative to `web/public/`.
 }
 ```
 
-- `image` is for display and may be larger than `size`. The other files are 8-bit grey PNG of `size` x `size`.
+- `image` (768 px) and `thumb` (160 px) are for display, with the contrast stretched. The other files are 8-bit grey PNG of `size` x `size`.
 - `prediction` and `label` hold class values as raw bytes, `confidence` holds `round(confidence * 255)`.
 - `kind` is `success`, `failure` or `other_rover`.
 - `horizon` is the row computed by `estimate_horizon` on `prediction`.
-- `label` and `scores` can be missing.
+- `label` only holds 0 to 3 and 255. `label`, `thumb` and `scores` can be missing.
 
 ## `results.json`
 
@@ -88,6 +89,9 @@ this contract holds. All paths are relative to `web/public/`.
   ]
 }
 ```
+
+`iou` and `test_miou` are measured on the photos labelled by at least one expert (`msl_min1`), and `val_miou` on
+validation. For a model that was never scored on the test, `test_miou` is null and `iou` is on validation.
 
 `final: false` means the numbers are placeholders and the app must not show them as results.
 

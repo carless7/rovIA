@@ -1,0 +1,248 @@
+{
+  "title": { "en": "{name}: where can a Mars rover go?", "ca": "{name}: per on pot passar un rover a Mart?" },
+  "nav.explore": { "en": "Explore", "ca": "Explora" },
+  "nav.doubts": { "en": "What it doubts", "ca": "Què en dubta" },
+  "nav.fails": { "en": "Where it fails", "ca": "On s'equivoca" },
+  "nav.how": { "en": "How it works", "ca": "Com funciona" },
+  "nav.sections": { "en": "Sections", "ca": "Seccions" },
+  "nav.language": { "en": "Language", "ca": "Idioma" },
+  "nav.skip": { "en": "Skip to the photo", "ca": "Ves a la foto" },
+
+  "explore.title": { "en": "Where can the rover go?", "ca": "Per on pot passar el rover?" },
+  "explore.lead": {
+    "en": "These photos were taken by rovers on Mars. A neural network colours the ground, and a planner looks for a way to the flag that avoids sand and rocks.",
+    "ca": "Aquestes fotos les van fer rovers a Mart. Una xarxa neuronal pinta el terreny i un planificador busca un camí fins a la bandera que eviti la sorra i les roques."
+  },
+  "explore.hint": { "en": "Click to move the flag", "ca": "Clica per moure la bandera" },
+  "explore.hintTouch": { "en": "Tap to move the flag", "ca": "Toca per moure la bandera" },
+  "explore.keys": {
+    "en": "The arrow keys move the circle. Enter puts the flag there.",
+    "ca": "Les fletxes mouen el cercle. La tecla de retorn hi posa la bandera."
+  },
+  "explore.photo": { "en": "Photo with the terrain in colour", "ca": "Foto amb el terreny pintat" },
+  "explore.gallery": { "en": "Photos", "ca": "Fotos" },
+  "explore.loading": { "en": "Loading the photo…", "ca": "S'està carregant la foto…" },
+  "explore.noGallery": {
+    "en": "The photos are not available right now. Try again later.",
+    "ca": "Les fotos no estan disponibles ara mateix. Torna-ho a provar més tard."
+  },
+  "explore.noPhoto": {
+    "en": "This photo could not be loaded. Try another one.",
+    "ca": "No s'ha pogut carregar aquesta foto. Prova'n una altra."
+  },
+  "explore.opacity": { "en": "Colour", "ca": "Color" },
+  "explore.from": { "en": "{rover}, {split}. NASA/JPL-Caltech", "ca": "{rover}, {split}. NASA/JPL-Caltech" },
+  "split.test": { "en": "test photo", "ca": "foto de prova" },
+  "split.val": { "en": "validation photo", "ca": "foto de validació" },
+  "split.train": { "en": "training photo", "ca": "foto d'entrenament" },
+
+  "untrained": {
+    "en": "The network is not trained yet. These colours only test the app and are not results.",
+    "ca": "La xarxa encara no està entrenada. Aquests colors només serveixen per provar l'aplicació i no són resultats."
+  },
+
+  "class.0": { "en": "soil", "ca": "sòl" },
+  "class.1": { "en": "bedrock", "ca": "roca mare" },
+  "class.2": { "en": "sand", "ca": "sorra" },
+  "class.3": { "en": "big rock", "ca": "roca gran" },
+  "class.4": { "en": "not analysed", "ca": "sense analitzar" },
+  "class.margin": { "en": "margin", "ca": "marge" },
+  "class.outLong": {
+    "en": "sky, the rover itself, or ground beyond 30 m",
+    "ca": "cel, el mateix rover o terreny a més de 30 m"
+  },
+
+  "route.heading": { "en": "Route", "ca": "Ruta" },
+  "route.length": { "en": "about {metres} m", "ca": "uns {metres} m" },
+  "route.crosses": { "en": "What it crosses", "ca": "Què travessa" },
+  "route.metres": { "en": "{metres} m", "ca": "{metres} m" },
+  "route.straight": {
+    "en": "The dashed line goes straight there: {metres} m of sand or rock.",
+    "ca": "La línia discontínua hi va recte: {metres} m de sorra o roca."
+  },
+  "route.straightClear": {
+    "en": "The dashed line goes straight there. Here it is clear too.",
+    "ca": "La línia discontínua hi va recte. Aquí també és lliure."
+  },
+  "route.disclaimer": {
+    "en": "This is an illustration on a photo, with approximate geometry. It is not real rover navigation.",
+    "ca": "És una il·lustració sobre una foto, amb geometria aproximada. No és navegació real d'un rover."
+  },
+  "route.topView": { "en": "The same route seen from above", "ca": "La mateixa ruta vista des de dalt" },
+  "route.here": { "en": "You are already there.", "ca": "Ja hi ets." },
+  "route.rover": { "en": "rover", "ca": "rover" },
+  "route.blockedRock": {
+    "en": "That is a rock, or too close to one. Choose open ground.",
+    "ca": "Això és una roca, o n'és massa a prop. Tria terreny lliure."
+  },
+  "route.blockedOut": {
+    "en": "That is sky, the rover itself, or ground beyond 30 m. Choose a closer spot.",
+    "ca": "Això és cel, el mateix rover o terreny a més de 30 m. Tria un punt més proper."
+  },
+  "route.noPath": {
+    "en": "There is no way through. Try a smaller margin around rocks, or another destination.",
+    "ca": "No hi ha cap pas. Prova un marge més petit al voltant de les roques o una altra destinació."
+  },
+  "route.noStart": {
+    "en": "There is no free ground to start from. Try a smaller margin around rocks, or another photo.",
+    "ca": "No hi ha terreny lliure per començar. Prova un marge més petit al voltant de les roques o una altra foto."
+  },
+
+  "control.heading": { "en": "How careful should it be?", "ca": "Fins a quin punt ha de ser prudent?" },
+  "control.sand": { "en": "Cost of sand", "ca": "Cost de la sorra" },
+  "control.sandValue": { "en": "{n} times soil", "ca": "{n} vegades el sòl" },
+  "control.sandSame": { "en": "same as soil", "ca": "igual que el sòl" },
+  "control.margin": { "en": "Margin around rocks", "ca": "Marge al voltant de les roques" },
+  "control.marginValue": { "en": "{n} m", "ca": "{n} m" },
+  "control.doubt": { "en": "Avoid doubtful ground", "ca": "Evita el terreny dubtós" },
+  "control.doubt0": { "en": "no", "ca": "no" },
+  "control.doubt1": { "en": "a little", "ca": "una mica" },
+  "control.doubt2": { "en": "quite a lot", "ca": "bastant" },
+  "control.doubt3": { "en": "as much as possible", "ca": "tant com es pugui" },
+  "control.reset": { "en": "Reset", "ca": "Restableix" },
+
+  "live.heading": { "en": "Run the network here", "ca": "Fes funcionar la xarxa aquí" },
+  "live.text": {
+    "en": "These colours were computed beforehand. Your browser can compute them again. The first time it downloads up to {mb} MB.",
+    "ca": "Aquests colors es van calcular abans. El teu navegador els pot tornar a calcular. El primer cop baixa fins a {mb} MB."
+  },
+  "live.button": { "en": "Run on this photo", "ca": "Executa-la en aquesta foto" },
+  "live.again": { "en": "Run again", "ca": "Torna-la a executar" },
+  "live.download": { "en": "Downloading: {percent} %", "ca": "S'està baixant: {percent} %" },
+  "live.starting": { "en": "Starting…", "ca": "S'està engegant…" },
+  "live.running": { "en": "Running…", "ca": "S'està executant…" },
+  "live.done": {
+    "en": "Done in {ms} ms on your device, with {backend}. {percent} % of the pixels match the colours computed beforehand.",
+    "ca": "Fet en {ms} ms al teu dispositiu, amb {backend}. El {percent} % dels píxels coincideix amb els colors calculats abans."
+  },
+  "live.webgpu": { "en": "WebGPU", "ca": "WebGPU" },
+  "live.wasm": { "en": "WebAssembly (threads: {threads})", "ca": "WebAssembly (fils: {threads})" },
+  "live.failed": {
+    "en": "The network could not run in this browser. The colours computed beforehand are still here.",
+    "ca": "La xarxa no ha pogut funcionar en aquest navegador. Els colors calculats abans continuen aquí."
+  },
+  "live.missing": {
+    "en": "The network is not available to run right now. The colours were computed beforehand.",
+    "ca": "Ara mateix la xarxa no està disponible per executar-la. Els colors es van calcular abans."
+  },
+
+  "doubts.title": { "en": "What it doubts", "ca": "Què en dubta" },
+  "doubts.lead": {
+    "en": "The network says how sure it is of every pixel. When the white areas of the second and third pictures coincide, its doubts are useful: they point at its mistakes. This is the photo you chose above.",
+    "ca": "La xarxa diu com n'està de segura de cada píxel. Quan les zones blanques de la segona i la tercera imatge coincideixen, els dubtes són útils: assenyalen els errors. És la foto que has triat a dalt."
+  },
+  "doubts.network": { "en": "What the network sees", "ca": "Què hi veu la xarxa" },
+  "doubts.doubt": { "en": "Where it doubts", "ca": "On dubta" },
+  "doubts.sure": { "en": "sure", "ca": "segura" },
+  "doubts.unsure": { "en": "unsure", "ca": "insegura" },
+  "doubts.compare": { "en": "Against the experts", "ca": "Comparada amb els experts" },
+  "doubts.differences": { "en": "Differences", "ca": "Diferències" },
+  "doubts.experts": { "en": "Experts' labels", "ca": "Etiqueta dels experts" },
+  "doubts.different": { "en": "different from the experts", "ca": "diferent dels experts" },
+  "doubts.unlabelled": { "en": "not labelled by them", "ca": "no ho van etiquetar" },
+  "doubts.noLabel": {
+    "en": "There is no expert label for this photo.",
+    "ca": "Aquesta foto no té etiqueta dels experts."
+  },
+
+  "fails.title": { "en": "Where it fails", "ca": "On s'equivoca" },
+  "fails.lead": {
+    "en": "We chose these photos because the network gets them wrong. Drag the line to compare it with the experts.",
+    "ca": "Hem triat aquestes fotos perquè la xarxa s'hi equivoca. Arrossega la línia per comparar-la amb els experts."
+  },
+  "fails.failure": { "en": "Mistakes", "ca": "Errors" },
+  "fails.otherRover": { "en": "Photos from other rovers", "ca": "Fotos d'altres rovers" },
+  "fails.otherRoverText": {
+    "en": "The network only learned from Curiosity. These cameras and places are new to it.",
+    "ca": "La xarxa només ha après de Curiosity. Aquestes càmeres i aquests llocs són nous per a ella."
+  },
+  "fails.none": { "en": "There are no examples here yet.", "ca": "Encara no hi ha exemples." },
+  "fails.network": { "en": "network", "ca": "xarxa" },
+  "fails.experts": { "en": "experts", "ca": "experts" },
+  "fails.photo": { "en": "photo", "ca": "foto" },
+  "fails.slider": { "en": "Compare {left} and {right}", "ca": "Compara {left} i {right}" },
+  "fails.scores": {
+    "en": "Pixels right: {accuracy} %. Mean overlap (mIoU): {miou}.",
+    "ca": "Píxels encertats: {accuracy} %. Solapament mitjà (mIoU): {miou}."
+  },
+  "fails.open": { "en": "Plan a route here", "ca": "Planifica-hi una ruta" },
+
+  "how.title": { "en": "How it works", "ca": "Com funciona" },
+  "how.step1": { "en": "Photo", "ca": "Foto" },
+  "how.step1Text": {
+    "en": "A grey photo from the rover's navigation camera.",
+    "ca": "Una foto grisa de la càmera de navegació del rover."
+  },
+  "how.step2": { "en": "Terrain", "ca": "Terreny" },
+  "how.step2Text": {
+    "en": "The network gives every pixel a class and a confidence.",
+    "ca": "La xarxa dona a cada píxel una classe i una confiança."
+  },
+  "how.step3": { "en": "Cost", "ca": "Cost" },
+  "how.step3Text": {
+    "en": "Dark ground costs more to cross. Black is forbidden.",
+    "ca": "El terreny fosc costa més de travessar. El negre està prohibit."
+  },
+  "how.step4": { "en": "Route", "ca": "Ruta" },
+  "how.step4Text": {
+    "en": "The A* algorithm finds the cheapest way to your destination.",
+    "ca": "L'algorisme A* troba el camí més barat fins a la teva destinació."
+  },
+  "how.data": { "en": "Data", "ca": "Dades" },
+  "how.dataText": {
+    "en": "The network learns from AI4Mars, a public set of rover photos labelled by volunteers. It is tested on photos labelled by experts, where only the pixels they all agree on count.",
+    "ca": "La xarxa aprèn d'AI4Mars, un conjunt públic de fotos de rovers etiquetades per voluntaris. Es prova amb fotos etiquetades per experts, on només compten els píxels en què tots coincideixen."
+  },
+  "how.testImages": { "en": "Test photos: {n}.", "ca": "Fotos de prova: {n}." },
+  "how.models": { "en": "Models we compared", "ca": "Models que hem comparat" },
+  "how.modelsText": {
+    "en": "IoU is the overlap between the network and the experts: 0 is none and 1 is perfect. mIoU is the mean of the four classes. We chose the model with the validation photos, not with the test.",
+    "ca": "L'IoU és el solapament entre la xarxa i els experts: 0 és gens i 1 és perfecte. L'mIoU és la mitjana de les quatre classes. Hem triat el model amb les fotos de validació, no amb les de prova."
+  },
+  "how.model": { "en": "Model", "ca": "Model" },
+  "how.valMiou": { "en": "Validation mIoU", "ca": "mIoU de validació" },
+  "how.testMiou": { "en": "Test mIoU", "ca": "mIoU de prova" },
+  "how.parameters": { "en": "Parameters", "ca": "Paràmetres" },
+  "how.selected": { "en": "used on this page", "ca": "el d'aquesta pàgina" },
+  "how.deployment": { "en": "Making it small", "ca": "Fer-lo petit" },
+  "how.deploymentText": {
+    "en": "The same model saved in different number formats. Times are for one photo on a processor, without a graphics card.",
+    "ca": "El mateix model desat amb formats numèrics diferents. Els temps són per a una foto en un processador, sense targeta gràfica."
+  },
+  "how.variant": { "en": "Format", "ca": "Format" },
+  "how.size": { "en": "Size (MB)", "ca": "Mida (MB)" },
+  "how.time": { "en": "Time (ms)", "ca": "Temps (ms)" },
+  "how.notTrained": {
+    "en": "The network is not trained yet, so there are no results to show.",
+    "ca": "La xarxa encara no està entrenada, o sigui que no hi ha resultats per ensenyar."
+  },
+  "how.noResults": { "en": "The results are not available right now.", "ca": "Els resultats no estan disponibles ara mateix." },
+  "how.limits": { "en": "Limits", "ca": "Límits" },
+  "how.limit1": {
+    "en": "Distances assume flat ground and a level camera. On a slope they are wrong.",
+    "ca": "Les distàncies suposen un terreny pla i una càmera anivellada. En un pendent són incorrectes."
+  },
+  "how.limit2": {
+    "en": "We chose the costs of each terrain. They do not come from a real mission.",
+    "ca": "Els costos de cada terreny els hem triat nosaltres. No surten de cap missió real."
+  },
+  "how.limit3": {
+    "en": "The network always answers, even when the photo looks like nothing it has seen.",
+    "ca": "La xarxa sempre respon, encara que la foto no s'assembli a res que hagi vist."
+  },
+  "how.limit4": {
+    "en": "The test is easier than reality, because it skips the pixels where experts disagree.",
+    "ca": "La prova és més fàcil que la realitat, perquè se salta els píxels en què els experts no coincideixen."
+  },
+  "how.credits": { "en": "Credits", "ca": "Crèdits" },
+  "how.creditData": {
+    "en": "Labels: AI4Mars dataset, Swan et al. 2021, CC BY 4.0",
+    "ca": "Etiquetes: conjunt de dades AI4Mars, Swan et al. 2021, CC BY 4.0"
+  },
+  "how.creditImages": { "en": "Images: NASA/JPL-Caltech", "ca": "Imatges: NASA/JPL-Caltech" },
+  "how.creditCode": { "en": "Code on GitHub, MIT license", "ca": "Codi a GitHub, llicència MIT" },
+  "how.creditCourse": {
+    "en": "A Deep Learning course project. It is not affiliated with NASA.",
+    "ca": "Un projecte d'un curs de Deep Learning. No està afiliat a la NASA."
+  }
+}

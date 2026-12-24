@@ -88,12 +88,14 @@ def main() -> None:
         folder = OUT / item["id"]
         folder.mkdir(parents=True)
         with Image.open(original(source, item["name"])) as photo:
-            brighten(photo).save(folder / "image.jpg", quality=84, optimize=True)
+            shown = brighten(photo)
+        shown.resize((768, 768), Image.Resampling.LANCZOS).save(folder / "image.jpg", quality=80, optimize=True)
+        shown.resize((160, 160), Image.Resampling.LANCZOS).save(folder / "thumb.jpg", quality=78, optimize=True)
         for name, values in (
             ("input", full[0][0][0].numpy()),
             ("prediction", prediction.byte().numpy()),
             ("confidence", (confidence * 255).round().byte().numpy()),
-            ("label", label.numpy()),
+            ("label", terrain.byte().numpy()),
         ):
             Image.fromarray(values).save(folder / f"{name}.png", optimize=True)
         entry = {k: item[k] for k in ("id", "kind", "title", "note")}
@@ -106,6 +108,7 @@ def main() -> None:
         }
         entry |= {n: f"{item['id']}/{n}.png" for n in ("input", "prediction", "confidence", "label")}
         entry["image"] = f"{item['id']}/image.jpg"
+        entry["thumb"] = f"{item['id']}/thumb.jpg"
         result.append(entry)
         print(entry["id"], entry["rover"], entry["scores"], flush=True)
     text = json.dumps({"size": 512, "items": result}, indent=1, ensure_ascii=False)

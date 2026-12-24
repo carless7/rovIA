@@ -1,0 +1,6 @@
+{
+  "name": "rovIA",
+  "repository": "https://github.com/carless7/rovIA",
+  "worker": "rovia",
+  "domain": "rovia.carles.sh"
+}
